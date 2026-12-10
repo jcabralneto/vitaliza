@@ -1,0 +1,59 @@
+from pathlib import Path
+from xml.sax.saxutils import escape
+from reportlab.pdfgen import canvas
+from reportlab.lib.colors import HexColor
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfbase import pdfmetrics as fm
+import json,html
+import os
+R=Path(os.environ.get('VITALIZA_ENTREGA','Entrega_S10_V2')); W,H=1280,720
+for k,n in [('r','Arial.ttf'),('b','Arial Bold.ttf'),('h','Georgia.ttf')]:fm.registerFont(TTFont(k,'/System/Library/Fonts/Supplemental/'+n))
+pdf=canvas.Canvas(str(R/'Board_Vitaliza.pdf'),pagesize=(W,H));pdf.setTitle('Grupo 02 | Vitaliza | Plano de inteligência de retenção');pdf.setAuthor('Revisão técnica solicitada por John; aceite do grupo pendente')
+ink='#15382F';green='#14684F';muted='#46645B';bg='#F5F4EB';light='#DCEFE1';och='#F2D895';line='#B6C9BC';white='#FFFFFF';orange='#995023';slides=[];sv=[]
+def rect(x,y,w,h,c):
+ pdf.setFillColor(HexColor(c));pdf.rect(x,H-y-h,w,h,stroke=0,fill=1);sv.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{c}"/>')
+def text(x,y,s,size=22,font='r',color=ink):
+ assert fm.stringWidth(s,font,size)<=W-x-12,(s,x,size)
+ pdf.setFont(font,size);pdf.setFillColor(HexColor(color));pdf.drawString(x,H-y,s)
+ sv.append(f'<text x="{x}" y="{y}" font-family="{("Georgia,serif" if font=="h" else "Arial,sans-serif")}" font-size="{size}" font-weight="{700 if font=="b" else 400}" fill="{color}">{escape(s)}</text>')
+def wrap(x,y,s,w,size=22,lh=30,font='r',color=ink):
+ words=s.split();ss=''
+ for word in words:
+  nxt=(ss+' '+word).strip()
+  if ss and fm.stringWidth(nxt,font,size)>w:text(x,y,ss,size,font,color);y+=lh;ss=word
+  else:ss=nxt
+ if ss:text(x,y,ss,size,font,color);y+=lh
+ return y
+mint='#B2E9C2'; pale='#E6EFE5'; gold='#E2BD76'; grey='#D8E1D5'; ivory='#FAF9F0'; slides=[]; titles=[]; notes=[]
+def frame(n,section,title,dark=False):
+ sv.clear();rect(0,0,W,H,ink if dark else ivory)
+ c=mint if dark else green
+ text(57,52,'VITALIZA',20,'b',c);text(162,51,'/   INTELIGÊNCIA DE RETENÇÃO',16,'b',c)
+ text(886,51,section.upper(),16,'b',c);text(1166,51,f'{n:02d} / 06',16,'b',c)
+ rect(57,72,1166,1,'#4B7263' if dark else line);titles.append(title)
+def headline(t):text(57,144,t,43,'h')
+def out(foot,note,dark=False):
+ c='#BDCDC2' if dark else muted
+ rect(57,655,1166,1,'#4B7263' if dark else line)
+ text(57,684,foot,15,'r',c)
+ slides.append('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-label="'+html.escape(titles[-1],quote=True)+'">'+''.join(sv)+'</svg>');notes.append(note);pdf.showPage()
+def stat(x,y,val,label,caption):
+ text(x,y,val,58,'h',mint);text(x,y+45,label,24,'b',white);wrap(x,y+80,caption,335,20,27,'r','#D6E4DB')
+def tabrow(y,label,a,b,height):
+ text(64,y,label,21,'b',ink)
+ for x,w,v in [(302,380,a),(717,496,b)]:wrap(x,y,v,w,22,28)
+ rect(57,y+height-24,1166,1,line)
+d=json.loads((R/'tecnologia/resultados.json').read_text())
+def br(v,k=0):
+ return f'{v:,.{k}f}'.replace(',','_').replace('.',',').replace('_','.')
+def table(headers,rows,widths,top=225,step=65):
+ x0=58
+ for col,(label,width) in enumerate(zip(headers,widths)):
+  text(x0,top,label,17,'b',green);x0+=width
+ for i,row in enumerate(rows):
+  y=top+53+i*step
+  rect(57,y-33,1166,1,line)
+  x0=58
+  for j,(value,width) in enumerate(zip(row,widths)):
+   wrap(x0,y,value,width-13,21,25,'b' if j==0 else 'r')
+   x0+=width

@@ -1,0 +1,30 @@
+{
+  "data": "2026-12-10",
+  "versao": "V2 para revisão",
+  "preparacao_desde_originais": true,
+  "exploracao_antes_kmeans": true,
+  "varredura_k_2_a_8_com_20_reamostras": true,
+  "segmentos": [
+    2783,
+    4315,
+    4793,
+    2862
+  ],
+  "silhueta_k4": 0.16891781193637484,
+  "ambiente_novo_instalado_por_requirements": true,
+  "reproducao_isolada_resultados_identicos": true,
+  "resultados_herdados_v1_preservados": true,
+  "originais_preservados_por_sha256": true,
+  "notebooks_executados": [
+    "Exploracao_e_segmentacao.ipynb",
+    "Analise_Vitaliza.ipynb"
+  ],
+  "testes_contexto_e_bloqueio": 4,
+  "geracao_real_v2": true,
+  "mensagem_v2": "Então, você gostaria de experimentar um desafio guiado de treino?",
+  "interface_verificada": "Convite gera; Controle e Fora do piloto bloqueiam; captura V2 salva",
+  "planilha": "cópia byte a byte da V1; fórmulas não alteradas; sem novo teste em Excel",
+  "revisao_humana": "pendente",
+  "referencia_professor": "pendente",
+  "envio_mensagens": false
+}
