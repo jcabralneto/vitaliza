@@ -1,0 +1,11 @@
+__pycache__/
+.venv/
+# Individuais somente no ambiente autorizado do curso.
+tecnologia/perfis.csv
+tecnologia/mapeamento_ids_RESTRITO.csv
+tecnologia/App_Vitaliza.html
+tecnologia/exemplos.json
+tecnologia/mensagem_gerada.json
+tecnologia/historico/
+anexos/Conferencia_3_perfis_RESTRITO.csv
+anexos/Evidencia_app_V2.jpg

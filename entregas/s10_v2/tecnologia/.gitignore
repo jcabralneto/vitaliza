@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+.reproducao_s5/
+perfis.csv
+mapeamento_ids_RESTRITO.csv
+mensagem_gerada.json
+mensagem_gerada_V1_historico.json
+# O HTML do app incorpora dados individuais: somente no pacote local autorizado.
+App_Vitaliza.html
+exemplos.json

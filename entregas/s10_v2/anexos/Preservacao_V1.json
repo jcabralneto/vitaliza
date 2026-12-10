@@ -1,0 +1,29 @@
+{
+  "data": "2026-12-10",
+  "arquivos_v1": {
+    "Entrega_S10_V1/LEIA_ME.md": "af7d426a9c41b2d1050fad7d014b5e9bd8582c211fd1bb4fbd022ad9199a3336",
+    "Entrega_S10_V1/Board_Vitaliza.html": "70fe3d34ecd7153de95c67b7fc406c91ad202aa75e491fea749f4af259180978",
+    "Entrega_S10_V1/Board_Vitaliza.pdf": "68806f1f251b284c15703df32776a5b1e7d95429d94ec28c25f4f93669b852c0",
+    "Entrega_S10_V1/tecnologia/Analise_Vitaliza.ipynb": "73f114ebd1780371334e4c3453b50258f386249056bab7acbb07294c59d9305b",
+    "Entrega_S10_V1/tecnologia/exemplos.json": "aa35b507a6dd8213203e211b6c9f9d849d54ea020cab0fb7fb3d51d9242c8236",
+    "Entrega_S10_V1/tecnologia/mensagem_gerada.json": "6bf60a8eff804a89f8d7f45e27376e6c7b912b30f3f19aac9a8ad93d078ba485",
+    "Entrega_S10_V1/tecnologia/analise.py": "d1fa4aff6b9c3971d5fc39867437dcfcc19e24a1a5fe7f891dfa030ba34190db",
+    "Entrega_S10_V1/tecnologia/Abrir_no_Mac.command": "c6f7a6822b523c5d663638950eeac2545d8f5d10275899a5bbe665d50039ec63",
+    "Entrega_S10_V1/tecnologia/app.py": "f8bd4a7ba0a441648d9053afc1c4345311ec949eeb2ad6a831dbb28b2953b967",
+    "Entrega_S10_V1/tecnologia/inferencia.py": "647cdfbe1c2765a4e26e8ac1b1c44593695675a9e5b6e66da2246a3865722df4",
+    "Entrega_S10_V1/tecnologia/perfis.csv": "3a10c06b5f8d8180ab5caee9bd8d1ffb1b1e87201d548038b3e5f655571348eb",
+    "Entrega_S10_V1/tecnologia/App_Vitaliza.html": "237506ce736eb4f8bda8939f1bf2b628459bc2c95a452f504270b79c9d987b74",
+    "Entrega_S10_V1/tecnologia/resultados.json": "a153c565d0e75cba27e4b0a456b42897f1b9a5b964014c677fcc65bbcc6c08b7",
+    "Entrega_S10_V1/tecnologia/iniciar_ia.py": "f38678ef59122e220186d3044a6155eb45c72045a5d93f617ee4e79963ce4bf2",
+    "Entrega_S10_V1/anexos/Evidencia_app.png": "33f3a422dcc4bccd82a8fc8d136b77416ee2ba2d3fc206c942a18d888f02e4e8",
+    "Entrega_S10_V1/anexos/Autoria_e_evidencias.md": "3b67683f9a159ee826b7c9dc17028403fb6f41088a0867f10cf9f025293b1dbd",
+    "Entrega_S10_V1/anexos/Autoria_e_evidencias.pdf": "5955efbe706385ab499a5da9deb3c4e026a544c9b6f1ce0c488be03585686dfc",
+    "Entrega_S10_V1/anexos/ROI_Vitaliza.xlsx": "15093a9bda96bddd206326e317a47e810b7df3f627a47b4ca2b7c7e9b0af66ca",
+    "Vitaliza_Semana_10.zip": "35b7d5f95647e919d926d5e51ab6131ffdeb8b4f2abec3eda05679be71404283",
+    "Fontes_de_producao/V1/gerar_planilha.mjs": "9332944665423ac53f530a52aa418cc6f4398188c5eac70efc926c22c58085ed",
+    "Fontes_de_producao/V1/gerar_evidencias.py": "65c5f722c7f698a78cf5a5495ace177d61c25aac1d570d0506c6c179d35f7835",
+    "Fontes_de_producao/V1/gerar_app.py": "2082e7b9b72010631b3bd498526e34115a593a791b5e2a7680fb83d30055230a",
+    "Fontes_de_producao/V1/gerar_pitch.py": "96bd203dd8963243dba900a2ab8f0269425dcf5bdf8a00bc7bb307be7fb33e32"
+  },
+  "todos_inalterados": true
+}

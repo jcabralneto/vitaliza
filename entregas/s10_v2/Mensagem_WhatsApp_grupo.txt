@@ -1,0 +1,11 @@
+Pessoal, preparei com apoio do Codex uma V2 da entrega final a partir da devolutiva do professor, mantendo a versão anterior intacta.
+
+A revisão coloca o comportamento dos assinantes antes do churn e do dinheiro, acrescenta a exploração antes do K-Means e ajusta o briefing do app para usar os dados do perfil. Também separa fatos, hipóteses e propostas, sem registrar decisões como se já tivéssemos aprovado.
+
+Precisamos fechar juntos alguns pontos:
+• Qual referência vale para a final: nosso enunciado/base tem 14.753 pagantes e CAC de R$ 118, mas o roteiro do Board Deck v2 pede 27.901, CAC de R$ 142 e decisão sobre R$ 600 mil. Precisamos esclarecer isso com o professor.
+• Nomes das personas, público da ação, caminho e threshold. Dos 736 “Novatos” elegíveis da simulação, 75 já têm 90 dias ou mais de assinatura.
+• Premissas do ROI: a conta atual é de um piloto de R$ 411,04 e tem saldo central estimado negativo. Ela ainda não resolve o investimento maior.
+• Revisão de cada integrante, com as contas e interpretações que cada um conferiu, e os registros reais das discussões das aulas.
+
+A V2 está marcada como versão para revisão, com as pendências destacadas. Proponho dividirmos a conferência dos slides e cruzarmos as revisões antes de fechar o material.

@@ -1,0 +1,27 @@
+{
+  "exploracao": {
+    "pessoas": 14753,
+    "sem_treino_90d": 759,
+    "sem_treino_2026": 177,
+    "tendencia_incompleta": 1938,
+    "exposicao_menor_90": 2784,
+    "variaveis_lidas": 30,
+    "pares_redundantes": 15
+  },
+  "segmentos": {
+    "0": 2783,
+    "1": 4315,
+    "2": 4793,
+    "3": 2862
+  },
+  "escolha_k": "k=4 herdado da S5; nova avaliação e nomes dependem do grupo",
+  "separacao": "Baixa silhueta: cortes exploratórios de um contínuo, não tipos naturais",
+  "k4": {
+    "inercia": 77178.02127171666,
+    "silhueta": 0.16891781193637484,
+    "calinski_harabasz": 2601.938979021612,
+    "ari_medio": 0.9901363727340694,
+    "ari_min": 0.9838729011135263,
+    "menor_grupo_pct": 18.86395987256829
+  }
+}
