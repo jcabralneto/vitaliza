@@ -5,9 +5,13 @@ import re
 from urllib.request import Request, urlopen
 
 
-def gerar(cliente):
+def gerar(cliente, *, simulacao=False):
     porta = int(os.environ.get("VITALIZA_PORTA_LLM", "51387"))
-    if cliente["grupo"] != "Convite":
+    grupo_permitido = "Convite"
+    if simulacao:
+        from demo_sintetica import GRUPO_DESAFIO
+        grupo_permitido = GRUPO_DESAFIO
+    if cliente["grupo"] != grupo_permitido:
         raise ValueError("Perfil fora do envio.")
     oferta = "um desafio guiado de treino"
     sistema = ("Você escreve um rascunho de notificação do aplicativo Vitaliza, para revisão humana. "
@@ -27,6 +31,8 @@ def gerar(cliente):
                 "score_expiracao_60d": float(cliente['score']),
                 "atividades_mes_fechado": int(float(cliente['atividades'])),
                 "tempo_assinatura_dias": dias, "fase_observada": fase}
+    if simulacao:
+        contexto["grupo_de_risco"] = cliente["grupo"]
     entrada = ("Contexto estruturado para orientar o texto (não reproduzir score ou números): "
                + json.dumps(contexto, ensure_ascii=False)
                + ". Oferta proposta, ainda sujeita à aprovação do grupo: " + oferta
@@ -34,8 +40,12 @@ def gerar(cliente):
     mensagens = [{"role": papel, "content": texto} for papel, texto in
                  [("system", sistema), *exemplos, ("user", entrada)]]
     corpo = dict(model=os.environ.get("VITALIZA_LLM_MODELO", "vitaliza-qwen"), messages=mensagens, temperature=0, seed=11, max_tokens=70)
+    headers = {"Content-Type": "application/json"}
+    chave_de_teste = os.environ.get("VITALIZA_LLM_API_KEY") if simulacao else None
+    if chave_de_teste:
+        headers["Authorization"] = f"Bearer {chave_de_teste}"
     req = Request(os.environ.get("VITALIZA_LLM_URL", f"http://127.0.0.1:{porta}/v1/chat/completions"),
-                  data=json.dumps(corpo).encode(), headers={"Content-Type": "application/json"})
+                  data=json.dumps(corpo).encode(), headers=headers)
     with urlopen(req, timeout=45) as resposta:
         dados = json.load(resposta)
     texto = dados["choices"][0]["message"]["content"].strip().strip('"“”').strip()

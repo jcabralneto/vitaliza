@@ -51,4 +51,42 @@ class TestContratos(unittest.TestCase):
                 inferencia.gerar(dict(persona='Novatos',grupo='Convite',score='0.22',atividades='4',tempo_assinatura_dias='27'))
 
 
+class TestDemonstracaoSintetica(unittest.TestCase):
+    def test_perfis_passam_pelo_modelo_e_cobrem_os_cinco_grupos(self):
+        from demo_sintetica import consultar
+
+        esperados = {
+            "D00001": "Renovação desligada, vence em breve",
+            "D00002": "Renovação desligada, vence depois",
+            "D00003": "Não acordar",
+            "D00004": "Renovação ligada, em risco",
+            "D00005": "Demais",
+        }
+        with patch.object(app, "DEMO_SINTETICA", True):
+            perfis = {codigo: app.customer(codigo) for codigo in esperados}
+            self.assertEqual({codigo: perfil["grupo"] for codigo, perfil in perfis.items()}, esperados)
+            self.assertGreater(perfis["D00004"]["score"], perfis["D00005"]["score"])
+            # Mudar a probabilidade emitida pelo modelo muda a decisão, sem editar o perfil.
+            with patch("demo_sintetica.pontuar_logistica", return_value=[0.01]) as pontuar:
+                self.assertEqual(consultar("D00004")["grupo"], "Demais")
+                pontuar.assert_called_once()
+            with self.assertRaisesRegex(ValueError, "inexistente"):
+                app.customer("V00060")
+
+    def test_so_desafio_pode_usar_a_api(self):
+        with patch.object(app, "DEMO_SINTETICA", True), patch("inferencia.urlopen") as abrir:
+            abrir.return_value = Response()
+            for codigo in ("D00001", "D00002", "D00003", "D00005"):
+                with self.subTest(codigo=codigo), self.assertRaisesRegex(ValueError, "bloqueado"):
+                    app.generate(app.customer(codigo), "local")
+            abrir.assert_not_called()
+            resposta = app.generate(app.customer("D00004"), "local")
+            self.assertEqual(resposta["mensagem"], "Que tal experimentar um desafio no seu ritmo?")
+            abrir.assert_called_once()
+            briefing = json.loads(abrir.call_args.args[0].data)["messages"][-1]["content"]
+            self.assertIn('"grupo_de_risco": "Renovação ligada, em risco"', briefing)
+            self.assertNotIn("D00004", briefing)
+            self.assertNotIn("user_id", briefing)
+
+
 if __name__=='__main__':unittest.main()
