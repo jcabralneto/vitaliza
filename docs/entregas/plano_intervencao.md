@@ -142,8 +142,50 @@ Risco, score, cancelamento, o nome do segmento, motivo pessoal inferido, saúde,
 | O que não dizer | O que nenhuma mensagem diz |
 | Como medir | Saída em 60 dias, só acompanhada, sem grupo sorteado |
 
+## Seis checagens de LGPD e duas lacunas
+
+Não é parecer jurídico: a base legal, o contrato com o provedor de IA e a classificação dos dados de treino precisam da confirmação do jurídico ou do encarregado de dados da Vitaliza. Situação: **atendida** quando a evidência foi conferida, **parcial** quando falta parte, **pendente** quando depende da Vitaliza.
+
+| Checagem | Critério verificável | Evidência | Quem confere | Situação |
+|---|---|---|---|---|
+| 1. Finalidade e base legal | Registro escrito da finalidade (retenção de assinantes) e da base legal de cada canal: push, e-mail, WhatsApp e atendimento | Registro do jurídico ou do encarregado; o case não o traz | Jurídico da Vitaliza | **Pendente** |
+| 2. Consentimento por canal | Toda pessoa da lista de contato tem consentimento registrado no canal da ação; WhatsApp e ligação, com aceite explícito; consulta ao CRM antes de cada envio | `usuarios.csv` não tem campo de consentimento nem telefone (cabeçalho conferido); a lista vem do CRM, fora do repositório | CRM da Vitaliza | **Pendente** |
+| 3. Forma de sair | Toda mensagem aprovada diz como parar de receber; o pedido vale para todos os canais e é respeitado antes do próximo envio | Amostra de mensagens revisadas e registro de descadastros no CRM; o app só gera o rascunho, para revisão humana | CRM e revisor do rascunho | **Parcial** |
+| 4. Minimização | O contexto enviado ao modelo tem só segmento, score, atividades do mês, tempo de assinatura e fase da assinatura, sem identificador e sem campo do cadastro; o texto gerado não cita risco, score nem cancelamento | `app/inferencia.py`: o contexto tem exatamente esses cinco campos, e o filtro recusa texto com número, risco, score, cancelamento, desconto ou "grátis". Não há teste automático dos campos enviados | App (John) | **Atendida na leitura do código** |
+| 5. Não discriminação | O modelo e as regras não usam idade, sexo, região nem saúde; a taxa de alerta por categoria é conferida a cada rodada, e uma diferença acima de 3 pontos entre categorias com mais de 1.000 pessoas é explicada (limite proposto, a confirmar) | Variáveis do modelo: plano, canal de cobrança, tempo de assinatura, uso no mês anterior, proximidade do aniversário e renovação. Taxa de alerta no corte: 18,7% a 19,0% por sexo, 17,4% a 19,7% por faixa de idade, 17,6% a 19,0% por região (#55), reproduzida por recálculo independente com diferença de até 0,1 ponto | Plano e #55 | **Atendida no corte; repetir a cada rodada** |
+| 6. Dados com terceiros | Nenhum identificador nem lista de contato no repositório ou no prompt; contrato do provedor de IA com não retenção para treino e local de processamento informado | A verificação de higiene recusa arquivos em `dados/`. O endereço padrão do app é local; o contrato do provedor não existe no case. Se o processamento for fora do Brasil, a transferência internacional tem exigências próprias | Repositório (higiene); jurídico da Vitaliza (contrato) | **Parcial** |
+| 7. Lacuna: decisão automatizada | Quem perguntar por que recebeu, ou não, um contato tem como pedir revisão humana, e a Vitaliza explica o critério em linguagem simples (a LGPD prevê a revisão de decisões automatizadas, art. 20, a confirmar) | Os grupos e as regras estão neste plano e em `decisoes.md`; todo texto passa por revisão humana antes do envio. O canal para pedir revisão não está definido | CRM e jurídico | **Parcial** |
+| 8. Lacuna: dado de saúde no cadastro | Nenhum campo do texto livre do cadastro (`objetivo_texto`) entra em segmento, score, grupo ou mensagem; os retratos descrevem o que foi dito, e não decidem contato | O texto livre do cadastro traz temas de saúde clínica. Os segmentos usam só uso, rede e tempo de assinatura (`src/clusterizacao_s5.py`), e o modelo, as variáveis da checagem 5. Se os dados de treino contam como dado de saúde (art. 11), é pergunta para o jurídico | Jurídico (classificação) | **Atendida no desenho; classificação pendente** |
+
+Os tamanhos de 1.564, 1.395 e 150 pessoas supõem que todas podem ser contatadas. Com a checagem 2, o sorteio entre tratados e controle passa a valer só entre quem pode receber o contato, e esses números caem.
+
+### Antes de ligar o envio
+
+1. Base legal e finalidade registradas por canal (checagem 1).
+2. Consentimento por canal no CRM e lista de contato refeita só com quem pode receber; recalcular os tamanhos (checagem 2).
+3. Descadastro funcionando em todos os canais (checagem 3).
+4. Contrato com o provedor de IA, com não retenção e local de processamento (checagem 6).
+5. Canal para pedir revisão de um contato (lacuna 7).
+6. Teste automático no app dos campos enviados ao modelo e das palavras vetadas (checagem 4); fica como pedido ao dono do app.
+
+## Riscos
+
+| Risco | Sinal de alerta | O que fazer |
+|---|---|---|
+| O efeito não se confirma | Tratados e controle com a mesma permanência em 30 dias | Manter só o contato barato; não ampliar |
+| O contato aumenta a saída | Saída dos tratados acima da do controle | Parar a ação e olhar o segmento onde aconteceu |
+| O modelo só aponta quem já desligou | O desempenho entre quem renova não melhora | Mostrar sempre as duas medidas: a AUC geral (0,91) e a de quem renova (0,79) |
+| O aviso das lojas chega com atraso | Desligamento registrado perto da saída | Conferir o atraso antes de automatizar |
+| A mensagem parece vigilância | Reclamação ou descadastro | Não citar risco, score nem cancelamento; contar descadastros por ação |
+| A ação só adia a saída | O ganho some em 60 ou 90 dias | Acompanhar até 90 dias antes de ampliar |
+
+### Quando ampliar
+
+Proposta deste plano, a confirmar pelo grupo: uma ação cresce quando o intervalo de 95% do ganho exclui zero e o ganho passa do "empata com" da tabela de custo e retorno. No atendimento, só a religação decide, por causa do limite do teste.
+
 ## Pendente
 
+- Privacidade: os seis itens de "Antes de ligar o envio" dependem da Vitaliza e do jurídico.
 - Como a pessoa que paga pela loja religa a renovação: o enunciado diz que o cancelamento é feito nas configurações da loja, fora do app. Confirmar se o mesmo vale para religar, para o atendimento orientar o passo certo.
 - Oferta do WhatsApp para quem desligou e vence depois: a proposta é o plano de treino personalizado, que não tem custo direto; o grupo ainda não decidiu.
 - Retorno da pausa: não há estimativa, porque o efeito da pausa não foi medido.
