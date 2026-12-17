@@ -53,8 +53,98 @@ Com 150 atendidos e 150 de controle, um ganho de 10 pontos aparece em cerca de 8
 
 Os números acima são de um mês de operação sobre o estoque de 30/09/2026. Nos meses seguintes, só entram no plano quem muda de grupo: quem desliga a renovação ou passa a ter risco alto. De julho a setembro de 2026, entre 605 e 1.005 pessoas por mês desligaram a renovação ou cancelaram pelo site, contra os 2.255 que o estoque de setembro reúne em *vence em breve* e *vence depois*. O resultado de um mês não se repete: nos grupos de renovação desligada, o público dos meses seguintes é bem menor que o do primeiro. Para a ligada em risco, o fluxo mensal não foi medido.
 
+## Briefings por ação com contato
+
+Cada ação tem um briefing de sete campos: grupo e gatilho; canal e frequência; oferta permitida e quem pode recebê-la; tom por segmento; o que dizer e a chamada para ação; o que não dizer; como medir. O tom por segmento é o mesmo em todas as ações e fica na tabela abaixo. O segmento define o tom dentro de cada grupo de risco; o texto nunca cita o nome do segmento.
+
+### Tom por segmento
+
+| Segmento | Quando enviar | Tema | Cuidado |
+|---|---|---|---|
+| **Distantes** | De manhã (52,6% treinam nesse período) | Recomeço curto e próxima meta | Não citar a ausência nem constranger pelo pouco uso |
+| **Engajados em vídeo** | No fim do dia (50,2%) | Rotina, constância e momento para si | Não citar saúde nem presumir onde ou por que a pessoa treina |
+| **Engajados ao ar livre** | No fim do dia (51,1%) | Meta de distância ou ritmo; reconhecer o tempo de casa | Não inferir localização nem prometer melhora de desempenho |
+| **Recém-chegados** | No fim do dia (48,3%) | Primeira meta, escolhida pela pessoa, na rua ou em vídeo | Linguagem de entrada só para quem tem menos de 90 dias de assinatura, verificado; não falar de peso nem de aparência |
+
+### O que nenhuma mensagem diz
+
+Risco, score, cancelamento, o nome do segmento, motivo pessoal inferido, saúde, peso, idade, sexo ou região. Nenhuma promete resultado nem anuncia oferta sem a elegibilidade confirmada. O app hoje recusa as palavras "grátis" e "desconto"; só a oferta aprovada para cada grupo deve ser liberada.
+
+### 1. Desafio, para a renovação ligada em risco
+
+| Campo | Briefing |
+|---|---|
+| Grupo e gatilho | Renovação ligada, em risco (1.564 pessoas): entra na lista mensal do modelo |
+| Canal e frequência | E-mail e push, um convite; no máximo um push por semana |
+| Oferta e quem recebe | Plano de treino personalizado, o desafio de 6 semanas, sem custo direto. Não recebem as 207 pessoas do controle nem as 300 da amostra do cupom |
+| Tom | Pelo segmento da pessoa (tabela acima) |
+| O que dizer e chamada | Convidar a começar um desafio de seis semanas no próprio ritmo. Chamada: começar o desafio no app. Exemplo: "Montamos um desafio de seis semanas no seu ritmo. Quer começar esta semana?" |
+| O que não dizer | O que nenhuma mensagem diz; não presumir que a pessoa parou de treinar |
+| Como medir | Permanência em 30 e 60 dias, contra o controle |
+
+### 2. Cupom, em amostra da renovação ligada em risco
+
+| Campo | Briefing |
+|---|---|
+| Grupo e gatilho | Renovação ligada, em risco: amostra sorteada de 300 pessoas do plano mensal |
+| Canal e frequência | E-mail e push, um convite |
+| Oferta e quem recebe | 30% de desconto por 3 meses (R$ 35,91 por resgate). Só quem está na amostra; ninguém fora dela fica sabendo |
+| Tom | Pelo segmento da pessoa |
+| O que dizer e chamada | Dizer a oferta com clareza, com prazo e condição, e a chamada para resgatá-la no app |
+| O que não dizer | O que nenhuma mensagem diz; não chamar de "última chance" nem criar urgência que não exista |
+| Como medir | Permanência em 30 e 60 dias e taxa de resgate. O cupom só rende mais que o desafio se o resgate ficar abaixo de 4% (efeito de 30 dias) ou de 8% (de 52 dias) |
+
+### 3. Atendimento, para a renovação desligada que vence em breve (anual)
+
+| Campo | Briefing |
+|---|---|
+| Grupo e gatilho | Anuais com a renovação desligada e a 60 dias ou menos do aniversário: 150 sorteados entre os 534 |
+| Canal e frequência | Ligação ou chat ativo do time de CS, um atendimento por pessoa (150 dos 300 do teto) |
+| Oferta e quem recebe | 1 mês grátis no fim do ciclo, só para quem religar a renovação; o mês grátis só vale depois da religação confirmada |
+| Tom | Conversa, não roteiro: perguntar o que a pessoa espera do app e ouvir antes de oferecer |
+| O que dizer e chamada | Falar do plano e do que a pessoa quer do app; apresentar o mês grátis como o benefício de quem religar a renovação. Registrar o motivo que a pessoa der, que hoje a Vitaliza não tem |
+| O que não dizer | O que nenhuma mensagem diz; não falar de cancelamento nem presumir o motivo |
+| Como medir | Religação da renovação automática, contra os 150 de controle |
+
+### 4. Pausa, para a renovação desligada que vence em breve (mensal)
+
+| Campo | Briefing |
+|---|---|
+| Grupo e gatilho | Mensais com a renovação desligada (171): no dia do desligamento |
+| Canal e frequência | E-mail, um envio |
+| Oferta e quem recebe | Pausa da assinatura por até 60 dias, com a receita do período adiada. Metade do grupo recebe; a outra metade é o controle. Só com elegibilidade validada e os efeitos explicados |
+| Tom | Pelo segmento da pessoa |
+| O que dizer e chamada | Dizer que dá para pausar por até 60 dias e voltar quando quiser, e explicar quando a cobrança volta. Chamada: pausar no app |
+| O que não dizer | O que nenhuma mensagem diz; não prometer que nada será cobrado sem explicar a retomada |
+| Como medir | Permanência depois de 60 dias, contra o controle |
+
+### 5. WhatsApp, para a renovação desligada que vence depois
+
+| Campo | Briefing |
+|---|---|
+| Grupo e gatilho | Anuais com a renovação desligada e a mais de 60 dias do aniversário: 1.395 pessoas, no dia do desligamento |
+| Canal e frequência | WhatsApp, uma mensagem (1.395 das 1.500 do teto) |
+| Oferta e quem recebe | Plano de treino personalizado (proposta do plano; pendente de decisão do grupo). Não recebem as 155 pessoas do controle; só quem tem consentimento para esse canal |
+| Tom | Pelo segmento da pessoa |
+| O que dizer e chamada | Convidar a voltar a treinar com um plano montado para a pessoa. Chamada: abrir o plano no app. Exemplo: "Preparamos um plano de treino para você. Quer dar uma olhada?" |
+| O que não dizer | O que nenhuma mensagem diz; não mencionar que a renovação foi desligada: o convite é para treinar |
+| Como medir | Religação da renovação automática, contra o controle, e custo por religação |
+
+### 6. Push semanal, para os Demais
+
+| Campo | Briefing |
+|---|---|
+| Grupo e gatilho | Demais (9.705): sem gatilho, calendário semanal |
+| Canal e frequência | Push, no máximo um por semana, sem custo |
+| Oferta e quem recebe | Nenhuma |
+| Tom | Pelo segmento da pessoa, com o tema da tabela |
+| O que dizer e chamada | Uma sugestão de treino ou de meta no tema do segmento. Chamada: abrir o treino no app |
+| O que não dizer | O que nenhuma mensagem diz |
+| Como medir | Saída em 60 dias, só acompanhada, sem grupo sorteado |
+
 ## Pendente
 
+- Como a pessoa que paga pela loja religa a renovação: o enunciado diz que o cancelamento é feito nas configurações da loja, fora do app. Confirmar se o mesmo vale para religar, para o atendimento orientar o passo certo.
 - Oferta do WhatsApp para quem desligou e vence depois: a proposta é o plano de treino personalizado, que não tem custo direto; o grupo ainda não decidiu.
 - Retorno da pausa: não há estimativa, porque o efeito da pausa não foi medido.
 - Custo de IA e de preparação: cotar pelo provedor escolhido e pela operação real.
