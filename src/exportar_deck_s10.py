@@ -5,7 +5,7 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfbase import pdfmetrics as fm
 import json,html
-import os
+from evidencias_entrega_s10 import ROTULOS_SEGMENTOS, carregar_evidencias
 ROOT=Path(__file__).resolve().parents[1]
 R=ROOT/'saidas/s10';R.mkdir(parents=True,exist_ok=True); W,H=1280,720
 import reportlab
@@ -48,6 +48,11 @@ def tabrow(y,label,a,b,height):
  for x,w,v in [(302,380,a),(717,496,b)]:wrap(x,y,v,w,22,28)
  rect(57,y+height-24,1166,1,line)
 d=json.loads((ROOT/'dados/saidas/s10/resultados.json').read_text(encoding="utf-8"))
+evidencias = carregar_evidencias(ROOT)
+modelo = evidencias["modelo"]
+acoes = evidencias["acoes"]
+total = acoes.loc["total sem o cupom"]
+pior_caso = evidencias["teto"].loc["custo do mês com o cupom no pior caso"]
 def br(v,k=0):
  return f'{v:,.{k}f}'.replace(',','_').replace('.',',').replace('_','.')
 def table(headers,rows,widths,top=225,step=65):
@@ -81,21 +86,21 @@ fechar('Fontes: docs/enunciado.md; src/analise_s10.py; notebook 09, diagnóstico
 
 frame(2,'Assinantes','Quatro padrões de uso orientam as hipóteses');aviso()
 headline('Quatro padrões de uso orientam as hipóteses')
-wrap(58,193,'Nomes descritivos propostos; chaves da S5 preservadas. Risco e valor entram depois do comportamento.',1150,21,28)
+wrap(58,193,'Os nomes adotados pelo grupo descrevem padrões de uso.',1150,21,28)
 perfil={p['nome']:p for p in d['personas']}
 rows=[]
-for nome,rotulo,desc in [
- ('Adormecidos','Baixa atividade','2 dias ativos/90; recência de 36,8 dias.'),
- ('Rotina em casa','Predomínio de vídeo','24 dias ativos/90; 85,7% de vídeo.'),
- ('Rua e ritmo','Predomínio ao ar livre','26 dias ativos/90; 19,2% de vídeo.'),
- ('Novatos','Menor tempo de assinatura','38 dias de assinatura; frequência relativa 32,4%.')]:
+for nome,desc in [
+ ('Adormecidos','2 dias ativos/90; recência de 36,8 dias.'),
+ ('Rotina em casa','24 dias ativos/90; 85,7% de vídeo.'),
+ ('Rua e ritmo','26 dias ativos/90; 19,2% de vídeo.'),
+ ('Novatos','38 dias de assinatura; frequência relativa 32,4%.')]:
     p=perfil[nome]
-    rows.append((rotulo,br(p['n'])+' / '+br(100*p['n']/14753,1)+'%',desc,
-                 br(100*p['risco'],1)+'% / R$ '+br(p['contrib'],2)))
-table(['Padrão observado','Pessoas / base','Comportamento (medianas)','Risco / valor¹'],rows,[290,195,420,255],270,64)
+    rows.append((ROTULOS_SEGMENTOS[nome],br(p['n'])+' / '+br(100*p['n']/14753,1)+'%',desc,
+                 'R$ '+br(p['contrib'],2)))
+table(['Padrão observado','Pessoas / base','Comportamento (medianas)','Contribuição¹'],rows,[290,195,420,255],270,64)
 wrap(58,590,'Ajuste após o feedback: uso antes de dinheiro. Vídeo não comprova treino em casa; baixa atividade não comprova sleeping dog.',1150,20,27)
-fechar('Fontes: anexos/exploracao/personas_comportamento.csv; notebook 09. ¹ Score médio 60d / contribuição mensal por pessoa.',
- 'Distribuições, ausências, extremos e correlações são examinados antes do K-Means. A silhueta é baixa; os grupos são cortes exploratórios de um contínuo. Novatos tem 492 pessoas com ao menos 90 dias; o rótulo não define onboarding. Dados históricos e necessidades hipotéticas não são confundidos. Nomes e estratégia aguardam discussão conjunta.')
+fechar('Fontes: anexos/exploracao/personas_comportamento.csv; notebook 09. ¹ Contribuição mensal por pessoa.',
+ 'Distribuições, ausências, extremos e correlações são examinados antes do K-Means. A silhueta é baixa; os grupos são cortes exploratórios de um contínuo. Há 492 Recém-chegados com ao menos 90 dias; o rótulo não define onboarding. Dados históricos e necessidades hipotéticas não são confundidos.')
 
 frame(3,'As duas apostas','Comparar alcance antes de escolher o caminho');aviso()
 headline('Comparar alcance antes de escolher o caminho')
@@ -103,39 +108,30 @@ table(['Critério','A / Oferta ao cancelar no site','B / Prevenção por sinais 
  ('Alcance observado','1.118 de 3.389 expirações ocorreram pelo site (junho a setembro). Efeito da oferta desconhecido.','Também pode alcançar clientes das lojas. O score prioriza risco, não resposta ao contato.'),
  ('Prazo proposto','Quatro semanas para instrumentar, sortear e começar o teste.','Seis semanas para validar dados e iniciar. Primeira leitura ao fim da semana 10.'),
  ('Risco e alternativa','67% das expirações foram nas lojas, fora da tela do site.','Contato pode causar dano; manter controle. Pouco uso não identifica sozinho os que não devem ser contatados.'),
- ('Investimento','Custo e retorno do caminho completo não estimados nesta base.','R$ 411,04 cobre apenas a coorte demonstrativa; não cobre o plano de tecnologia.')
+ ('Investimento','Custo e retorno do caminho completo não estimados nesta base.',f'Uma rodada sem cupom custa R$ {br(total.custo_fixo,2)} no cenário do CRM.')
  ],[210,462,492],225,95)
 fechar('Fontes: case V1, enunciado §2; proposta herdada da revisão local. Prazos e custos exigem validação.',
  'A comparação preserva o alcance observado do case V1. Prazos e custos de implementação não foram medidos. O investimento incremental do piloto não representa automaticamente toda a engenharia e infraestrutura. Nenhum caminho foi aprovado nesta revisão.')
 
-frame(4,'Proposta condicional','Validar o público antes de aprovar o piloto');aviso()
-headline('Validar o público antes de aprovar o piloto')
-wrap(58,198,'Recorte herdado: persona Novatos e score ≥ 20,67%. São 736 elegíveis; 75 já têm pelo menos 90 dias de assinatura. O grupo precisa decidir se pretende onboarding ou outra intervenção.',1150,23,31)
-table(['Etapa proposta','Critério de avanço'],[
- ('Antes de iniciar','Confirmar público, custo dos erros e threshold. O percentil 80 é o critério técnico herdado, sem nova aprovação coletiva.'),
- ('Semanas 1 a 6','Atualizar ativos e consentimentos. Rever briefing; sortear 1:1 apenas após validar a coorte. 368/368 é simulação, sem envio.'),
- ('Semanas 7 a 10','Observar 30 dias completos por pessoa; relatar efeito e incerteza. Um teste pequeno pode não resolver a decisão de escala.')
- ],[280,880],345,75)
-wrap(58,618,'A regra de vencimento cobre 99,3% das expirações. Para 3.112 alertas, a regressão acerta 971 ante cerca de 640 por sorteio na regra.',1150,17,22,'b',green)
-fechar('Fonte: notebook 09 e src/analise_s10.py. Teste histórico: precisão 31,2%; recall 66,1%; AUC 0,872. Público e threshold pendentes.',
- 'Score prevê expiração em 60 dias; o experimento mede expiração em 30 dias. Não confundir os horizontes. O antes/depois do threshold nas aulas de 24 e 26/11 não foi localizado; não é reconstruído artificialmente. Manter os 736 preserva comparabilidade; filtrar os 75 exige refazer conta, exemplos e sorteio.')
+frame(4,'Modelo e grupos','Risco de saída em 60 dias');aviso()
+headline('Risco de saída em 60 dias')
+wrap(58,198,f'O modelo capturou {br(modelo.saidas_capturadas)} de {br(modelo.saidas_60d)} saídas com {br(modelo.alertas)} alertas no teste. AUC de {br(modelo.auc,4)} no geral e {br(evidencias["auc_quem_renova"],4)} entre quem ainda renova. Limiar de {br(100*modelo.limiar,2)}%.',1150,23,31)
+rows = [(nome, br(grupo.pessoas), 'R$ '+br(grupo.contribuicao_mensal_media,2))
+        for nome, grupo in evidencias['grupos'].iterrows()]
+table(['Grupo de risco','Pagantes','Contribuição mensal por pessoa'],rows,[570,200,390],290,50)
+fechar('Fontes: modelo_teste.csv e grupos.csv em saidas/s5/retorno_grupos/.',
+ 'O limiar vem da validação temporal. A pontuação ordena o risco de saída. O efeito da intervenção precisa de um teste com controle.')
 
-frame(5,'Economia do piloto','O cenário central ainda tem saldo negativo');aviso()
-headline('O cenário central ainda tem saldo negativo')
-ofertas = d['comparacao_ofertas']
-n = ofertas['tratados']
-margin = ofertas['contribuicao_mensal']
-wrap(58,198,f'{n} tratados × efeito de 30 dias por oferta × R$ {br(margin,2)}/mês × três meses adicionais. O cupom inclui o desconto por plano. O resgate é simulado.',1150,22,30)
-rows=[]
-for s in ofertas['cenarios']:
-    oferta = s['oferta'].capitalize()
-    resgate = 'Sem desconto' if s['oferta'] == 'desafio' else br(100 * s['taxa_resgate']) + '%'
-    rows.append((oferta, resgate, 'R$ ' + br(s['custo'],2),
-                 'R$ ' + br(s['saldo'],2), br(100 * s['roi'],1) + '%'))
-table(['Oferta','Resgate','Custo','Saldo central','ROI'],rows,[245,220,230,260,210],283,53)
-wrap(58,557,'Desafio: equilíbrio em 1,19 p.p. Cupom: com 10% de resgate simulado, o custo do desconto supera o ganho pontual de retenção.',1145,22,29)
-fechar('Fontes: enunciado V1 §3; resultados_agregados.json; ROI_Vitaliza.xlsx (cenário desafio).',
- 'O ganho em 30 dias veio da campanha de agosto. Os intervalos dos braços tratados cruzam zero e o transporte para esta coorte é uma hipótese. Para o cupom, 365 convites são mensais (R$ 35,91 por resgate) e três anuais (R$ 25,00). As taxas de resgate variam apenas o custo. O cenário 0% mostra o menor custo no efeito mantido. O custo de tecnologia completo permanece pendente.')
+frame(5,'Economia do piloto','Custo e retorno por ação');aviso()
+headline('Custo e retorno por ação')
+wrap(58,198,f'Sem cupom, a rodada custa R$ {br(total.custo_fixo,2)}. No pior caso, o CRM gasta R$ {br(pior_caso.valor,2)}, ou {br(pior_caso.uso_pct,2)}% do teto.',1150,22,30)
+rows = [(nome, 'R$ '+br(acao.custo_fixo,2),
+         *('R$ '+br(acao['resultado_'+cenario],2) for cenario in ('zero','30 dias','52 dias')))
+        for nome, acao in acoes.rename(index={'whatsapp':'WhatsApp'}).iterrows()]
+table(['Ação','Custo','Sem efeito','Efeito de 30 dias','Efeito de 52 dias'],rows,[315,180,220,220,230],280,45)
+wrap(58,615,'O retorno do WhatsApp depende de validar o efeito no canal.',1150,20,26)
+fechar('Fontes: retorno_por_acao.csv e teto.csv em saidas/s5/retorno_grupos/.',
+ 'Os saldos projetam três meses de contribuição após permanência e doze após religação anual. A linha de total exclui os cenários de cupom.')
 
 frame(6,'Riscos e confirmações','Fechar as evidências antes de ampliar',True);aviso(True)
 text(58,156,'Fechar as evidências antes de ampliar',46,'h',white)

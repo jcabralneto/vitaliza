@@ -14,6 +14,7 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 import reportlab
+from evidencias_entrega_s10 import NOMES_DECIDIDOS, carregar_evidencias
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'saidas/s10'
 ANEXOS=OUT/'anexos'
@@ -80,7 +81,7 @@ def main():
     for name in ['perfil_segmentos.csv','varredura_k.csv','centros_padronizados.csv','resumo.json','ponte_linhas.csv']:
         shutil.copy2(ROOT/'dados/saidas/s5_leo'/name,dest/name)
     perfis=pd.read_csv(dest/'perfil_segmentos.csv')
-    perfis.insert(1,'persona',perfis.segmento.map({0:'Adormecidos',1:'Rotina em casa',2:'Rua e ritmo',3:'Novatos'}))
+    perfis.insert(1,'persona',perfis.segmento.map(NOMES_DECIDIDOS))
     perfis.to_csv(dest/'personas_comportamento.csv',index=False)
     k=pd.read_csv(dest/'varredura_k.csv')
     line_chart(k,'inercia','Inércia por número de grupos',dest/'cotovelo.svg')
@@ -96,18 +97,31 @@ def main():
     header=''.join(f'<text x="{165+j*105}" y="45" text-anchor="middle">{j+1}</text>' for j in range(len(z.columns)))
     (dest/'centros.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 500" role="img" aria-label="Centros nas oito dimensões padronizadas"><rect width="980" height="500" fill="#faf9f0"/><g font-family="Arial,sans-serif" font-size="16" fill="#15382f">'+header+''.join(cells)+legend+'</g></svg>', encoding="utf-8")
     r=json.loads((ROOT/'dados/saidas/s10/resultados.json').read_text(encoding="utf-8"));(ANEXOS/'resultados_agregados.json').write_text(json.dumps(r,ensure_ascii=False,indent=2)+'\n', encoding="utf-8")
-    ofertas = r['comparacao_ofertas']
-    desafio, cupom_zero, cupom_dez, _ = ofertas['cenarios']
-    linhas_ofertas = '\n'.join(
-        f"| {nome} | R$ {numero_br(cenario['custo'])} | R$ {numero_br(cenario['saldo'])} | {numero_br(100 * cenario['roi'])}% |"
-        for nome, cenario in zip(
-            ['Desafio, sem desconto', 'Cupom, 0% de resgate', 'Cupom, 10% de resgate', 'Cupom, 100% de resgate'],
-            ofertas['cenarios'], strict=True,
-        )
+    evidencias = carregar_evidencias(ROOT)
+    modelo = evidencias["modelo"]
+    acoes = evidencias["acoes"]
+    total = acoes.loc["total sem o cupom"]
+    pior_caso = evidencias["teto"].loc["custo do mês com o cupom no pior caso"]
+    linhas_grupos = "\n".join(
+        f"| {nome} | {numero_br(grupo.pessoas, 0)} |"
+        for nome, grupo in evidencias["grupos"].iterrows()
+    )
+    linhas_acoes = "\n".join(
+        f"| {nome} | R$ {numero_br(acao.custo_fixo)} | R$ {numero_br(acao.resultado_zero)} | "
+        f"R$ {numero_br(acao['resultado_30 dias'])} | R$ {numero_br(acao['resultado_52 dias'])} |"
+        for nome, acao in acoes.rename(index={"whatsapp": "WhatsApp"}).iterrows()
+    )
+    resumo_modelo = (
+        f"O modelo com renovação capturou {numero_br(modelo.saidas_capturadas, 0)} de "
+        f"{numero_br(modelo.saidas_60d, 0)} saídas em 60 dias com "
+        f"{numero_br(modelo.alertas, 0)} alertas no teste de agosto. "
+        f"O limiar da validação temporal é {numero_br(100 * modelo.limiar, 2)}% "
+        f"e a AUC de teste é {numero_br(modelo.auc, 4)} no geral "
+        f"e {numero_br(evidencias['auc_quem_renova'], 4)} entre quem ainda renova."
     )
     method=f'''# Método e evidências — Vitaliza V1
 
-Proposta para revisão conjunta, 10/12/2026. Referência: main oficial 24bb9f6. O case V1 foi confirmado por John; não há troca de referência pendente.
+Case V1 para revisão conjunta. O modelo com renovação vem do #59. As tabelas agregadas foram integradas no #51.
 
 ## 1. Explorar antes de agrupar
 
@@ -119,14 +133,14 @@ Fontes: notebook 08; src/exploracao_assinantes_s5.py; anexos/exploracao/variavei
 
 ## 2. Pessoas e limites dos segmentos
 
-| Segmento histórico | Pessoas | Comportamento observado | Limite de interpretação |
+| Segmento | Pessoas | Comportamento observado | Limite de interpretação |
 |---|---|---|---|
-| Adormecidos | 2.783 | Mediana de 2 dias ativos/90 e 36,75 dias de recência | Pouco uso não prova rejeição ao contato |
-| Rotina em casa | 4.315 | 24 dias ativos/90 e 85,7% de vídeo | Vídeo não demonstra localização |
-| Rua e ritmo | 4.793 | 26 dias ativos/90 e 19,2% de vídeo | Nome não prova motivação |
-| Novatos | 2.862 | 38 dias de assinatura e 32,4% de frequência relativa | 492 já têm ao menos 90 dias |
+| Distantes | 2.783 | Mediana de 2 dias ativos/90 e 36,75 dias de recência | Pouco uso não prova rejeição ao contato |
+| Engajados em vídeo | 4.315 | 24 dias ativos/90 e 85,7% de vídeo | Vídeo não demonstra localização |
+| Engajados ao ar livre | 4.793 | 26 dias ativos/90 e 19,2% de vídeo | Nome não prova motivação |
+| Recém-chegados | 2.862 | 38 dias de assinatura e 32,4% de frequência relativa | 492 já têm ao menos 90 dias |
 
-K-Means de Leonardo mantido: oito dimensões, imputação registrada, log, corte p1/p99 e padronização. k=4 combina estabilidade (ARI médio 0,990) e tamanho dos grupos; não maximiza a silhueta. Silhueta 0,169 indica separação fraca. Ward na amostra de 6.000 tem ARI 0,630 contra K-Means: há concordância parcial, não validação de uma verdade única. Nomes e subdivisões precisam de deliberação real.
+K-Means de Leonardo mantido: oito dimensões, imputação registrada, log, corte p1/p99 e padronização. k=4 combina estabilidade (ARI médio 0,990) e tamanho dos grupos; não maximiza a silhueta. Silhueta 0,169 indica separação fraca. Ward na amostra de 6.000 tem ARI 0,630 contra K-Means: há concordância parcial, não validação de uma verdade única.
 
 Fontes: src/clusterizacao_s5.py; anexos/exploracao/personas_comportamento.csv, varredura_k.csv, centros_padronizados.csv e resumo.json. Gráficos: cotovelo.svg, silhueta.svg e centros.svg.
 
@@ -134,43 +148,29 @@ Fontes: src/clusterizacao_s5.py; anexos/exploracao/personas_comportamento.csv, v
 
 Em setembro, 714 dos 14.319 pagantes iniciais expiraram (4,99%); isso difere de renovação desligada e do churn médio de referência. Última cobrança aprovada anterior à expiração, líquida e mensalizada, soma R$20.797,77: valor associado, não receita futura perdida garantida.
 
-A regressão usa sete cortes de março/2025 a março/2026 (84.633 observações pessoa-corte), validação maio/2026 e teste agosto/2026. Entradas: mensal, loja, log de tempo do vínculo, log de atividades do mês anterior e proximidade do aniversário anual (proxy). Mesma pessoa pode aparecer em mais de um corte; não tratar as linhas como clientes independentes.
+A regressão usa o estado da renovação disponível antes de cada corte. O treino vai de março de 2025 a março de 2026, com validação em maio e teste em agosto de 2026. Uma pessoa pode aparecer em mais de um corte.
 
-O desfecho é expiração em 60 dias; o threshold herdado é o percentil 80 da validação (20,667%). No teste: 14.032 pessoas, 1.469 saídas, 3.112 alertas e 971 acertos; precisão 31,20%, recall 66,10% e AUC 0,8718. Isso mede previsão, não resposta ao contato. Calibração, custo dos erros e deterioração temporal exigem revisão antes de uso operacional.
+{resumo_modelo} A regressão estima a saída. O efeito de cada intervenção precisa de comparação com um grupo de controle.
 
-A regra de vencimento (mensal ou anual a até 60 dias do aniversário aproximado) cobre 99,3% das expirações no teste, com AUC 0,7724. Limitada ao mesmo volume por sorteio entre seus alertas, a regra capturaria cerca de 640 expirações em média. Os 971 acertos da regressão mostram o ganho de ordenar o risco. A janela do teste de agosto se sobrepõe à campanha de 10/08.
+| Grupo de risco | Pagantes no corte |
+|---|---|
+{linhas_grupos}
 
-Fonte executável: src/analise_s10.py; notebook 09; anexos/resultados_agregados.json.
+## 4. Retorno por ação
 
-## 4. Intervenção e economia condicionais
+| Ação | Custo esperado | Saldo sem efeito | Saldo com efeito de 30 dias | Saldo com efeito de 52 dias |
+|---|---|---|---|---|
+{linhas_acoes}
 
-Campanha de agosto: denominador mantém todos os 14.120 alocados. Expirações em 30 dias a partir de 10/08/2026 10h. Controle 195/3.579 (5,45%); desafio 181/3.515 (5,15%). Ganho absoluto 0,299 p.p., intervalo de Wald 95% [-0,743; 1,342] p.p. Intervalos exploratórios sem ajuste por múltiplas comparações. Conferir a alocação original e possíveis diferenças de exposição. A ausência de efeito sobre o uso não foi demonstrada.
+Os saldos estimam três meses de contribuição após permanência e doze após religação anual. O cenário de WhatsApp usa o efeito observado em e-mail e push, uma hipótese para esse canal. O custo máximo com cupom e mês grátis é R$ {numero_br(pior_caso.valor)}, equivalente a {numero_br(pior_caso.uso_pct)}% do teto.
 
-Coorte demonstrativa: Novatos com score acima do threshold, 736 elegíveis, 75 com ao menos 90 dias. Sorteio reproduzível 368/368, sem envio. Esse público, o threshold e a oferta continuam propostas. Não presumir que todo elegível está em onboarding.
-
-Premissas comuns: R$ 400 de preparo, R$ 0,01 de e-mail e R$ 0,02 de IA por tratado. Benefício = tratados × efeito de agosto em 30 dias × contribuição média (R$ 31,3047/mês) × três meses adicionais. Saldo = benefício menos custo, e ROI = saldo dividido pelo custo. No desafio, o equilíbrio exige 1,189 p.p. de ganho.
-
-O cupom teve {numero_br(100 * cupom_zero['efeito_30d'], 3)} p.p. de ganho pontual em agosto (160/3.472 expirações). No convite simulado há {ofertas['tratados_por_plano']['mensal']} planos mensais e {ofertas['tratados_por_plano']['anual']} anuais. Somamos o desconto nominal de R$ {numero_br(ofertas['desconto_por_plano']['mensal'])} por mensal e R$ {numero_br(ofertas['desconto_por_plano']['anual'])} por anual que resgatar a oferta. O resgate efetivo não foi medido. A mesma taxa se aplica aos dois planos, com efeito histórico fixo nesta sensibilidade de custo.
-
-| Cenário | Custo | Saldo central | ROI |
-|---|---|---|---|
-{linhas_ofertas}
-
-Mesmo a hipótese de custo zero de desconto deixa o cupom com saldo negativo no efeito pontual. O modelo transporta o efeito de 30 dias e pressupõe três meses de contribuição. O custo integral de tecnologia permanece pendente.
-
-Fontes: enunciado V1, seção 03; resultados_agregados.json; ROI_Vitaliza.xlsx (desafio); notebook 09.
-
-## 5. Decisões e revisão humana
-
-Anexos A/B distinguem operação técnica, evidência automatizada e aceite humano. Este PR não produz commits dos colegas nem registra conferência humana inexistente. A sugestão de revisar juntos no sábado ainda não comprova reunião ou decisões realizadas.
-
-Permanecem: nomes/subdivisões, interpretação final, público, threshold, oferta, custos, causas de divergências de chargeback/cadastro/preço e impacto da campanha no uso. Se for preciso confirmar um requisito de avaliação com o professor, registrar pergunta e resposta reais. Ver docs/entregas/revisao_conjunta_s10.md e conferencia_sugestoes_kiril_s10.md.
+Fontes. Notebook 09, src/modelo_renovacao_s10.py, modelo_teste.csv, grupos.csv, retorno_por_acao.csv e teto.csv em saidas/s5/retorno_grupos/.
 '''
     (ANEXOS/'Metodo_e_evidencias.md').write_text(method, encoding="utf-8")
     markdown_pdf(method,ANEXOS/'Metodo_e_evidencias.pdf')
     executivo=f'''# Vitaliza — executivo para revisão
 
-Case V1 | 10/12/2026 | Proposta sujeita a revisão do grupo
+Case V1 para revisão conjunta
 
 ## Conhecer os assinantes vem primeiro
 
@@ -178,12 +178,12 @@ Os 14.753 pagantes no corte de 30/09/2026 apresentam quatro padrões de uso. A s
 
 | Padrão observado | Pessoas | Evidência central |
 |---|---|---|
-| Baixa atividade | 2.783 (18,9%) | Mediana de 2 dias ativos em 90 e recência de 36,75 dias |
-| Predomínio de vídeo | 4.315 (29,2%) | 24 dias ativos/90 e 85,7% de vídeo |
-| Predomínio ao ar livre | 4.793 (32,5%) | 26 dias ativos/90 e 19,2% de vídeo |
-| Menor tempo de assinatura | 2.862 (19,4%) | 38 dias de assinatura e frequência relativa de 32,4% |
+| Distantes | 2.783 (18,9%) | Mediana de 2 dias ativos em 90 e recência de 36,75 dias |
+| Engajados em vídeo | 4.315 (29,2%) | 24 dias ativos/90 e 85,7% de vídeo |
+| Engajados ao ar livre | 4.793 (32,5%) | 26 dias ativos/90 e 19,2% de vídeo |
+| Recém-chegados | 2.862 (19,4%) | 38 dias de assinatura e frequência relativa de 32,4% |
 
-Esses rótulos descritivos são propostos; as chaves históricas são preservadas. Vídeo não prova treino em casa; a persona Novatos inclui 492 pessoas com pelo menos 90 dias. As necessidades de cada grupo devem ser discutidas, sem presumir que pouco uso identifica quem será prejudicado pelo contato.
+Os nomes seguem a decisão do grupo. Entre os Recém-chegados, 492 pessoas já têm pelo menos 90 dias de assinatura. Os dados de treino em vídeo registram a modalidade. O local do treino permanece desconhecido.
 
 ## O que a exploração acrescentou
 
@@ -201,21 +201,15 @@ Fontes: notebook 08; src/clusterizacao_s5.py; anexos/exploracao/personas_comport
 
 Em setembro, 714 dos 14.319 pagantes iniciais expiraram: churn de 4,99% no mês. As últimas cobranças líquidas mensalizadas associadas somam R$20,8 mil, sem equivaler a perda futura garantida. Renovação desligada é outro indicador.
 
-O modelo estima risco de expiração em 60 dias. A regra de vencimento cobriu 99,3% das expirações no teste. Ao ordenar o risco, a regressão identificou 971 expirações em 3.112 alertas, ante cerca de 640 esperadas num sorteio de mesmo tamanho entre os alertas da regra. AUC de 0,872 ante 0,772. O limiar de 20,67% ainda precisa de validação econômica.
+{resumo_modelo}
 
-## O piloto precisa justificar público e investimento
+## Custo e retorno do piloto
 
-O recorte demonstrativo reúne 736 pessoas da persona Novatos, incluindo 75 com pelo menos 90 dias de assinatura. A divisão 368/368 é simulação e nenhum contato foi enviado. Se o objetivo for onboarding, o filtro precisa ser revisto e as contas refeitas.
+Sem cupom, a rodada custa R$ {numero_br(total.custo_fixo)}. O saldo estimado é R$ {numero_br(total['resultado_30 dias'])} com o efeito de 30 dias e R$ {numero_br(total['resultado_52 dias'])} com o efeito de 52 dias. No pior caso de gasto com cupom e mês grátis, o custo chega a R$ {numero_br(pior_caso.valor)} de um teto de R$ {numero_br(pior_caso.limite)}.
 
-Na campanha de agosto, desafio teve 5,15% de expirações contra 5,45% no controle em 30 dias: diferença de 0,299 p.p., intervalo exploratório de -0,743 a 1,342 p.p. A incerteza inclui dano. O efeito sobre uso e seu transporte para a nova coorte não foram demonstrados.
+O atendimento entra como custo enquanto o teste de religação estiver pendente. O resultado do WhatsApp depende de validar o efeito nesse canal. O app prepara rascunhos para revisão humana. A oferta de WhatsApp aguarda definição.
 
-No desafio, o saldo central é R$ {numero_br(desafio['saldo'])}. No cupom, com 10% de resgate simulado e o desconto do V1, o saldo é R$ {numero_br(cupom_dez['saldo'])} (ROI de {numero_br(100 * cupom_dez['roi'])}%). Mesmo com custo de desconto zero, o cupom ficaria em R$ {numero_br(cupom_zero['saldo'])}. A conta transporta o efeito de 30 dias e supõe três meses adicionais de contribuição. Resgate efetivo e custos completos de tecnologia seguem pendentes.
-
-## O que levar à discussão conjunta
-
-Validar os nomes e necessidades dos segmentos; decidir público, caminho, threshold, oferta e custos; conferir os números no código e na planilha; registrar a revisão humana e as decisões reais nos anexos A/B e nos comentários do PR. A proposta de sábado permite revisar a narrativa inteira, mas não é apresentada como reunião já realizada.
-
-Fontes: notebook 09; src/analise_s10.py; anexos/resultados_agregados.json; anexos/ROI_Vitaliza.xlsx. Pendências detalhadas em docs/entregas/revisao_conjunta_s10.md e conferencia_sugestoes_kiril_s10.md.
+Fontes. Notebook 09 e tabelas agregadas em saidas/s5/retorno_grupos/.
 '''
     (OUT/'Executivo_Vitaliza.md').write_text(executivo, encoding="utf-8")
     markdown_pdf(executivo,OUT/'Executivo_Vitaliza.pdf')
