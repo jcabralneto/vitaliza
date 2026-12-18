@@ -68,6 +68,7 @@ def gerar(cliente, *, simulacao=False):
               "atendimento": ("um mês grátis", "relig", "renovação"), "push": ("app",)}
     proibidos = ["desconto", "cupom", "garantid", "cancelamento", "score", "risco", "churn"]
     proibidos.extend(("adormecidos", "rotina em casa", "rua e ritmo", "novatos"))
+    proibidos.extend(("distantes", "engajados", "recém-chegad"))
     for outra, palavra in (("desafio", "desafio"), ("pausa", "pausa"), ("atendimento", "grátis")):
         if oferta != outra:
             proibidos.append(palavra)

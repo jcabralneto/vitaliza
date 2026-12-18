@@ -95,17 +95,20 @@ class TestContratos(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'revisão editorial'):
                 inferencia.gerar(dict(persona='Novatos',grupo='Renovação ligada, em risco',score='0.22',atividades='4',tempo_assinatura_dias='27'))
 
-    def test_rejeita_nome_antigo_de_segmento_no_rascunho(self):
-        class NomeAntigo(Response):
-            def read(self):
-                texto = "Que tal um desafio para o grupo Novatos?"
-                return json.dumps({"choices": [{"message": {"content": texto}}]}).encode()
-
+    def test_rejeita_nome_de_segmento_no_rascunho(self):
         perfil = dict(persona="Recém-chegados", grupo="Renovação ligada, em risco",
                       score=0.22, atividades=4, tempo_assinatura_dias=27)
-        with patch("inferencia.urlopen", return_value=NomeAntigo()):
-            with self.assertRaisesRegex(ValueError, "revisão editorial"):
-                inferencia.gerar(perfil)
+        nomes = ("Novatos", "Distantes", "Engajados em vídeo", "Engajados ao ar livre",
+                 "Recém-chegados")
+        for nome in nomes:
+            class ComNome(Response):
+                def read(self, nome=nome):
+                    texto = f"Que tal um desafio para o grupo {nome}?"
+                    return json.dumps({"choices": [{"message": {"content": texto}}]}).encode()
+
+            with self.subTest(nome=nome), patch("inferencia.urlopen", return_value=ComNome()):
+                with self.assertRaisesRegex(ValueError, "revisão editorial"):
+                    inferencia.gerar(perfil)
 
 
 class TestPrevisaoRenovacao(unittest.TestCase):
