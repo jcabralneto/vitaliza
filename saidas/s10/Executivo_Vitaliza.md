@@ -31,7 +31,7 @@ Fontes: notebook 08; src/clusterizacao_s5.py; anexos/exploracao/personas_comport
 
 Em setembro, 714 dos 14.319 pagantes iniciais expiraram: churn de 4,99% no mês. As últimas cobranças líquidas mensalizadas associadas somam R$20,8 mil, sem equivaler a perda futura garantida. Renovação desligada é outro indicador.
 
-O modelo com renovação capturou 1.046 de 1.469 saídas em 60 dias com 2.640 alertas no teste de agosto. O limiar da validação temporal é 15,48% e a AUC de teste é 0,9095.
+O modelo com renovação capturou 1.046 de 1.469 saídas em 60 dias com 2.640 alertas no teste de agosto. O limiar da validação temporal é 15,48% e a AUC de teste é 0,9095 no geral e 0,7925 entre quem ainda renova.
 
 ## Custo e retorno do piloto
 

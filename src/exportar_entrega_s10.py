@@ -116,7 +116,8 @@ def main():
         f"{numero_br(modelo.saidas_60d, 0)} saídas em 60 dias com "
         f"{numero_br(modelo.alertas, 0)} alertas no teste de agosto. "
         f"O limiar da validação temporal é {numero_br(100 * modelo.limiar, 2)}% "
-        f"e a AUC de teste é {numero_br(modelo.auc, 4)}."
+        f"e a AUC de teste é {numero_br(modelo.auc, 4)} no geral "
+        f"e {numero_br(evidencias['auc_quem_renova'], 4)} entre quem ainda renova."
     )
     method=f'''# Método e evidências — Vitaliza V1
 

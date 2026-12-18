@@ -29,7 +29,7 @@ Em setembro, 714 dos 14.319 pagantes iniciais expiraram (4,99%); isso difere de 
 
 A regressão usa o estado da renovação disponível antes de cada corte. O treino vai de março de 2025 a março de 2026, com validação em maio e teste em agosto de 2026. Uma pessoa pode aparecer em mais de um corte.
 
-O modelo com renovação capturou 1.046 de 1.469 saídas em 60 dias com 2.640 alertas no teste de agosto. O limiar da validação temporal é 15,48% e a AUC de teste é 0,9095. A regressão estima a saída. O efeito de cada intervenção precisa de comparação com um grupo de controle.
+O modelo com renovação capturou 1.046 de 1.469 saídas em 60 dias com 2.640 alertas no teste de agosto. O limiar da validação temporal é 15,48% e a AUC de teste é 0,9095 no geral e 0,7925 entre quem ainda renova. A regressão estima a saída. O efeito de cada intervenção precisa de comparação com um grupo de controle.
 
 | Grupo de risco | Pagantes no corte |
 |---|---|

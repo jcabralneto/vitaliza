@@ -115,7 +115,7 @@ fechar('Fontes: case V1, enunciado §2; proposta herdada da revisão local. Praz
 
 frame(4,'Modelo e grupos','Risco de saída em 60 dias');aviso()
 headline('Risco de saída em 60 dias')
-wrap(58,198,f'O modelo capturou {br(modelo.saidas_capturadas)} de {br(modelo.saidas_60d)} saídas com {br(modelo.alertas)} alertas no teste. AUC de {br(modelo.auc,4)} e limiar de {br(100*modelo.limiar,2)}%.',1150,23,31)
+wrap(58,198,f'O modelo capturou {br(modelo.saidas_capturadas)} de {br(modelo.saidas_60d)} saídas com {br(modelo.alertas)} alertas no teste. AUC de {br(modelo.auc,4)} no geral e {br(evidencias["auc_quem_renova"],4)} entre quem ainda renova. Limiar de {br(100*modelo.limiar,2)}%.',1150,23,31)
 rows = [(nome, br(grupo.pessoas), 'R$ '+br(grupo.contribuicao_mensal_media,2))
         for nome, grupo in evidencias['grupos'].iterrows()]
 table(['Grupo de risco','Pagantes','Contribuição mensal por pessoa'],rows,[570,200,390],290,50)
