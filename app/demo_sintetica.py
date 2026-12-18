@@ -26,6 +26,8 @@ TREINO = (
     (True, True, 70, 0, False, False, True),
     (True, False, 200, 1, False, False, True),
     (False, True, 330, 1, True, False, True),
+    (False, True, 260, 0, False, False, False),
+    (False, False, 220, 0, False, False, False),
     (True, False, 250, 18, False, False, False),
     (True, True, 160, 22, False, False, False),
     (False, False, 180, 26, False, False, False),

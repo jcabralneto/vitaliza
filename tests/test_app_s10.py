@@ -26,6 +26,17 @@ class TestContratos(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError,'bloqueado'):app.generate(dict(grupo=grupo),'local')
                 gerar.assert_not_called()
 
+    def test_ofertas_do_fluxo_normal(self):
+        from ofertas import oferta_do_perfil, VENCE_BREVE
+        self.assertEqual(oferta_do_perfil(dict(grupo=VENCE_BREVE, plano="mensal")), "pausa")
+        self.assertEqual(oferta_do_perfil(dict(grupo=VENCE_BREVE, plano="anual")), "atendimento")
+        self.assertEqual(oferta_do_perfil(dict(grupo="Demais")), "push")
+        for grupo in ("Não acordar", "Renovação desligada, vence depois"):
+            with patch("inferencia.urlopen") as abrir:
+                with self.assertRaisesRegex(ValueError, "bloqueado"):
+                    app.generate(dict(grupo=grupo), "local")
+                abrir.assert_not_called()
+
     def test_perfil_inexistente(self):
         with TemporaryDirectory() as d:
             p = Path(d) / 'perfis_modelo.csv'
@@ -36,7 +47,7 @@ class TestContratos(unittest.TestCase):
     def test_contexto_vai_ao_prompt_e_muda_com_o_perfil(self):
         chamadas=[]
         def fake(req,timeout):chamadas.append(json.loads(req.data));return Response()
-        primeiro=dict(persona='Novatos',grupo='Convite',score='0.22',atividades='4',tempo_assinatura_dias='27')
+        primeiro=dict(persona='Novatos',grupo='Renovação ligada, em risco',score='0.22',atividades='4',tempo_assinatura_dias='27')
         segundo={**primeiro,'score':'0.44','atividades':'0','tempo_assinatura_dias':'120'}
         with patch('inferencia.urlopen',side_effect=fake):
             inferencia.gerar(primeiro);inferencia.gerar(segundo)
@@ -46,12 +57,32 @@ class TestContratos(unittest.TestCase):
         self.assertIn('"atividades_mes_fechado": 4',a)
         self.assertIn('não tratar como recém-chegado',b)
 
+    def test_rota_openai_recebe_seis_campos_sem_identificador(self):
+        perfil = dict(persona="Distantes", grupo="Renovação ligada, em risco", score=0.25,
+                      atividades=3, tempo_assinatura_dias=100, perfil_id="V99999")
+        with patch.dict("os.environ", {"OPENAI_API_KEY": "chave-ficticia"}, clear=True):
+            with patch("inferencia.urlopen", return_value=Response()) as abrir:
+                inferencia.gerar(perfil)
+            req = abrir.call_args.args[0]
+            self.assertEqual(req.full_url, "https://api.openai.com/v1/chat/completions")
+            self.assertEqual(req.get_header("Authorization"), "Bearer chave-ficticia")
+            entrada = json.loads(req.data)["messages"][-1]["content"]
+            contexto, _ = json.JSONDecoder().raw_decode(entrada[entrada.index("{"):])
+            self.assertEqual(set(contexto), {"persona_chave_herdada", "grupo_de_risco",
+                             "score_expiracao_60d", "atividades_mes_fechado",
+                             "tempo_assinatura_dias", "fase_observada"})
+            self.assertNotIn("V99999", entrada)
+            with patch.dict("os.environ", {"VITALIZA_LLM_URL": "http://127.0.0.1:5000"}):
+                with patch("inferencia.urlopen", return_value=Response()) as local:
+                    inferencia.gerar(perfil)
+                self.assertIsNone(local.call_args.args[0].get_header("Authorization"))
+
     def test_rejeita_texto_que_expoe_score(self):
         class Bad(Response):
             def read(self):return json.dumps({'choices':[{'message':{'content':'Seu score é 22, quer um desafio?'}}],'model':'teste'}).encode()
         with patch('inferencia.urlopen',return_value=Bad()):
             with self.assertRaisesRegex(ValueError,'revisão editorial'):
-                inferencia.gerar(dict(persona='Novatos',grupo='Convite',score='0.22',atividades='4',tempo_assinatura_dias='27'))
+                inferencia.gerar(dict(persona='Novatos',grupo='Renovação ligada, em risco',score='0.22',atividades='4',tempo_assinatura_dias='27'))
 
 
 class TestPrevisaoRenovacao(unittest.TestCase):
@@ -90,8 +121,8 @@ class TestPrevisaoRenovacao(unittest.TestCase):
         self.assertAlmostEqual(terceiro["score"], primeiro["score"])
         self.assertFalse(primeiro["acima_limiar"])
         self.assertTrue(segundo["acima_limiar"])
-        self.assertEqual(segundo["grupo"], "Classificação pendente")
-        self.assertFalse(app.pode_gerar(segundo))
+        self.assertEqual(segundo["grupo"], "Renovação desligada, vence em breve")
+        self.assertTrue(app.pode_gerar(segundo))
         self.assertNotIn("desligada_mensal", segundo)
 
         self.pesos["desligada_mensal"] = 2.0

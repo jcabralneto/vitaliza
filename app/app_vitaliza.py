@@ -21,11 +21,12 @@ def customer(customer_id):
         for perfil in csv.DictReader(stream):
             if perfil.get('perfil_id') != customer_id:
                 continue
-            score, acima_limiar = prever(perfil, MODELO_RENOVACAO)
+            score, acima_limiar, grupo = prever(perfil, MODELO_RENOVACAO)
             try:
                 return {
                     'persona': perfil['persona'],
-                    'grupo': 'Classificação pendente',
+                    'grupo': grupo,
+                    'plano': 'mensal' if float(perfil['mensal']) else 'anual',
                     'atividades': int(float(perfil['atividades'])),
                     'tempo_assinatura_dias': int(perfil['tempo_assinatura_dias']),
                     'score': score,
@@ -37,10 +38,10 @@ def customer(customer_id):
 
 
 def pode_gerar(cliente):
+    from ofertas import DESAFIO, oferta_do_perfil
     if DEMO_SINTETICA:
-        from demo_sintetica import GRUPO_DESAFIO
-        return cliente['grupo'] == GRUPO_DESAFIO
-    return False
+        return cliente['grupo'] == DESAFIO
+    return oferta_do_perfil(cliente) is not None
 
 
 def generate(cliente, motor):
@@ -56,7 +57,7 @@ def configuracao():
         return {"sintetica": True, "exemplos": EXEMPLOS}
     return {
         "sintetica": False,
-        "exemplos": [(codigo, f"Perfil {codigo}") for codigo in ("V00060", "V00047", "V00001")],
+        "exemplos": [(codigo, f"Perfil {codigo}") for codigo in ("V00004", "V00046", "V00002")],
     }
 
 
@@ -98,9 +99,6 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             if self.path!='/api/mensagem':self.send_error(404);return
-            if not DEMO_SINTETICA:
-                responder_json(self, 400, {'erro': 'Geração bloqueada até a integração das ofertas.'})
-                return
             origin=self.headers.get('Origin')
             if origin and origin!=('http://'+self.headers['Host']):self.send_error(403);return
             size=int(self.headers.get('Content-Length',0))
