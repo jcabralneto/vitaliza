@@ -1,6 +1,6 @@
 # Método e evidências — Vitaliza V1
 
-Proposta para revisão conjunta, 10/12/2026. Referência: main oficial 24bb9f6. O case V1 foi confirmado por John; não há troca de referência pendente.
+Case V1 para revisão conjunta. O modelo com renovação vem do #59. As tabelas agregadas foram integradas no #51.
 
 ## 1. Explorar antes de agrupar
 
@@ -12,14 +12,14 @@ Fontes: notebook 08; src/exploracao_assinantes_s5.py; anexos/exploracao/variavei
 
 ## 2. Pessoas e limites dos segmentos
 
-| Segmento histórico | Pessoas | Comportamento observado | Limite de interpretação |
+| Segmento | Pessoas | Comportamento observado | Limite de interpretação |
 |---|---|---|---|
-| Adormecidos | 2.783 | Mediana de 2 dias ativos/90 e 36,75 dias de recência | Pouco uso não prova rejeição ao contato |
-| Rotina em casa | 4.315 | 24 dias ativos/90 e 85,7% de vídeo | Vídeo não demonstra localização |
-| Rua e ritmo | 4.793 | 26 dias ativos/90 e 19,2% de vídeo | Nome não prova motivação |
-| Novatos | 2.862 | 38 dias de assinatura e 32,4% de frequência relativa | 492 já têm ao menos 90 dias |
+| Distantes | 2.783 | Mediana de 2 dias ativos/90 e 36,75 dias de recência | Pouco uso não prova rejeição ao contato |
+| Engajados em vídeo | 4.315 | 24 dias ativos/90 e 85,7% de vídeo | Vídeo não demonstra localização |
+| Engajados ao ar livre | 4.793 | 26 dias ativos/90 e 19,2% de vídeo | Nome não prova motivação |
+| Recém-chegados | 2.862 | 38 dias de assinatura e 32,4% de frequência relativa | 492 já têm ao menos 90 dias |
 
-K-Means de Leonardo mantido: oito dimensões, imputação registrada, log, corte p1/p99 e padronização. k=4 combina estabilidade (ARI médio 0,990) e tamanho dos grupos; não maximiza a silhueta. Silhueta 0,169 indica separação fraca. Ward na amostra de 6.000 tem ARI 0,630 contra K-Means: há concordância parcial, não validação de uma verdade única. Nomes e subdivisões precisam de deliberação real.
+K-Means de Leonardo mantido: oito dimensões, imputação registrada, log, corte p1/p99 e padronização. k=4 combina estabilidade (ARI médio 0,990) e tamanho dos grupos; não maximiza a silhueta. Silhueta 0,169 indica separação fraca. Ward na amostra de 6.000 tem ARI 0,630 contra K-Means: há concordância parcial, não validação de uma verdade única.
 
 Fontes: src/clusterizacao_s5.py; anexos/exploracao/personas_comportamento.csv, varredura_k.csv, centros_padronizados.csv e resumo.json. Gráficos: cotovelo.svg, silhueta.svg e centros.svg.
 
@@ -27,37 +27,29 @@ Fontes: src/clusterizacao_s5.py; anexos/exploracao/personas_comportamento.csv, v
 
 Em setembro, 714 dos 14.319 pagantes iniciais expiraram (4,99%); isso difere de renovação desligada e do churn médio de referência. Última cobrança aprovada anterior à expiração, líquida e mensalizada, soma R$20.797,77: valor associado, não receita futura perdida garantida.
 
-A regressão usa sete cortes de março/2025 a março/2026 (84.633 observações pessoa-corte), validação maio/2026 e teste agosto/2026. Entradas: mensal, loja, log de tempo do vínculo, log de atividades do mês anterior e proximidade do aniversário anual (proxy). Mesma pessoa pode aparecer em mais de um corte; não tratar as linhas como clientes independentes.
+A regressão usa o estado da renovação disponível antes de cada corte. O treino vai de março de 2025 a março de 2026, com validação em maio e teste em agosto de 2026. Uma pessoa pode aparecer em mais de um corte.
 
-O desfecho é expiração em 60 dias; o threshold herdado é o percentil 80 da validação (20,667%). No teste: 14.032 pessoas, 1.469 saídas, 3.112 alertas e 971 acertos; precisão 31,20%, recall 66,10% e AUC 0,8718. Isso mede previsão, não resposta ao contato. Calibração, custo dos erros e deterioração temporal exigem revisão antes de uso operacional.
+O modelo com renovação capturou 1.046 de 1.469 saídas em 60 dias com 2.640 alertas no teste de agosto. O limiar da validação temporal é 15,48% e a AUC de teste é 0,9095. A regressão estima a saída. O efeito de cada intervenção precisa de comparação com um grupo de controle.
 
-A regra de vencimento (mensal ou anual a até 60 dias do aniversário aproximado) cobre 99,3% das expirações no teste, com AUC 0,7724. Limitada ao mesmo volume por sorteio entre seus alertas, a regra capturaria cerca de 640 expirações em média. Os 971 acertos da regressão mostram o ganho de ordenar o risco. A janela do teste de agosto se sobrepõe à campanha de 10/08.
+| Grupo de risco | Pagantes no corte |
+|---|---|
+| Renovação desligada, vence em breve | 705 |
+| Renovação desligada, vence depois | 1.550 |
+| Não acordar | 722 |
+| Renovação ligada, em risco | 2.071 |
+| Demais | 9.705 |
 
-Fonte executável: src/analise_s10.py; notebook 09; anexos/resultados_agregados.json.
+## 4. Retorno por ação
 
-## 4. Intervenção e economia condicionais
+| Ação | Custo esperado | Saldo sem efeito | Saldo com efeito de 30 dias | Saldo com efeito de 52 dias |
+|---|---|---|---|---|
+| desafio | R$ 446,92 | R$ -446,92 | R$ 2.795,47 | R$ 6.755,96 |
+| WhatsApp | R$ 985,90 | R$ -985,90 | R$ 1.552,16 | R$ 1.552,16 |
+| atendimento | R$ 3.287,86 | R$ -3.287,86 | R$ -3.287,86 | R$ -3.287,86 |
+| total sem o cupom | R$ 4.720,68 | R$ -4.720,68 | R$ 1.059,76 | R$ 5.020,26 |
+| cupom, resgate de 10% | R$ 1.086,30 | R$ -1.086,30 | R$ -24,78 | R$ 1.172,32 |
+| cupom, resgate de 100% | R$ 10.782,00 | R$ -10.782,00 | R$ -9.720,48 | R$ -8.523,38 |
 
-Campanha de agosto: denominador mantém todos os 14.120 alocados. Expirações em 30 dias a partir de 10/08/2026 10h. Controle 195/3.579 (5,45%); desafio 181/3.515 (5,15%). Ganho absoluto 0,299 p.p., intervalo de Wald 95% [-0,743; 1,342] p.p. Intervalos exploratórios sem ajuste por múltiplas comparações. Conferir a alocação original e possíveis diferenças de exposição. A ausência de efeito sobre o uso não foi demonstrada.
+Os saldos estimam três meses de contribuição após permanência e doze após religação anual. O cenário de WhatsApp usa o efeito observado em e-mail e push, uma hipótese para esse canal. O custo máximo com cupom e mês grátis é R$ 19.067,82, equivalente a 47,67% do teto.
 
-Coorte demonstrativa: Novatos com score acima do threshold, 736 elegíveis, 75 com ao menos 90 dias. Sorteio reproduzível 368/368, sem envio. Esse público, o threshold e a oferta continuam propostas. Não presumir que todo elegível está em onboarding.
-
-Premissas comuns: R$ 400 de preparo, R$ 0,01 de e-mail e R$ 0,02 de IA por tratado. Benefício = tratados × efeito de agosto em 30 dias × contribuição média (R$ 31,3047/mês) × três meses adicionais. Saldo = benefício menos custo, e ROI = saldo dividido pelo custo. No desafio, o equilíbrio exige 1,189 p.p. de ganho.
-
-O cupom teve 0,840 p.p. de ganho pontual em agosto (160/3.472 expirações). No convite simulado há 365 planos mensais e 3 anuais. Somamos o desconto nominal de R$ 35,91 por mensal e R$ 25,00 por anual que resgatar a oferta. O resgate efetivo não foi medido. A mesma taxa se aplica aos dois planos, com efeito histórico fixo nesta sensibilidade de custo.
-
-| Cenário | Custo | Saldo central | ROI |
-|---|---|---|---|
-| Desafio, sem desconto | R$ 411,04 | R$ -307,67 | -74,85% |
-| Cupom, 0% de resgate | R$ 411,04 | R$ -120,68 | -29,36% |
-| Cupom, 10% de resgate | R$ 1.729,26 | R$ -1.438,89 | -83,21% |
-| Cupom, 100% de resgate | R$ 13.593,19 | R$ -13.302,83 | -97,86% |
-
-Mesmo a hipótese de custo zero de desconto deixa o cupom com saldo negativo no efeito pontual. O modelo transporta o efeito de 30 dias e pressupõe três meses de contribuição. O custo integral de tecnologia permanece pendente.
-
-Fontes: enunciado V1, seção 03; resultados_agregados.json; ROI_Vitaliza.xlsx (desafio); notebook 09.
-
-## 5. Decisões e revisão humana
-
-Anexos A/B distinguem operação técnica, evidência automatizada e aceite humano. Este PR não produz commits dos colegas nem registra conferência humana inexistente. A sugestão de revisar juntos no sábado ainda não comprova reunião ou decisões realizadas.
-
-Permanecem: nomes/subdivisões, interpretação final, público, threshold, oferta, custos, causas de divergências de chargeback/cadastro/preço e impacto da campanha no uso. Se for preciso confirmar um requisito de avaliação com o professor, registrar pergunta e resposta reais. Ver docs/entregas/revisao_conjunta_s10.md e conferencia_sugestoes_kiril_s10.md.
+Fontes. Notebook 09, src/modelo_renovacao_s10.py, modelo_teste.csv, grupos.csv, retorno_por_acao.csv e teto.csv em saidas/s5/retorno_grupos/.
