@@ -1,0 +1,108 @@
+<svg width="880" height="160" preserveAspectRatio="xMinYMin meet" viewBox="0 0 880 160" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="880" height="160"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-160)" style="clip-path: url(#clip)">
+		<g transform="">
+			<text x="0" y="148" style="font-family: DejaVu Sans, Verdana, sans-serif; font-weight: bold; font-size: 10px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,296) scale(1,-1)">Pagantes por segmento e grupo de risco, 30/09/2026</text>
+			<rect x="0" y="132" width="8" height="8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(54%,23%,16%); fill-rule: evenodd;"/>
+			<text x="11" y="133" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,266) scale(1,-1)">Desligada, vence em breve</text>
+			<rect x="133.53515625" y="132" width="8.0" height="8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(81%,52%,24%); fill-rule: evenodd;"/>
+			<text x="144.53515625" y="133" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,266) scale(1,-1)">Desligada, vence depois</text>
+			<rect x="255.23046875" y="132" width="8.0" height="8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,65%,62%); fill-rule: evenodd;"/>
+			<text x="266.23046875" y="133" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,266) scale(1,-1)">Não acordar</text>
+			<rect x="328.30859375" y="132" width="8.0" height="8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(18%,41%,27%); fill-rule: evenodd;"/>
+			<text x="339.30859375" y="133" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,266) scale(1,-1)">Ligada, em risco</text>
+			<rect x="418.265625" y="132" width="8.0" height="8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(83%,90%,85%); fill-rule: evenodd;"/>
+			<text x="429.265625" y="133" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,266) scale(1,-1)">Demais</text>
+			<g transform="">
+				<g transform="">
+					<rect x="130.0" y="7.166666666666667" width="7.873982891717077" height="20.666666666666668" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(54%,23%,16%); fill-rule: evenodd;"/>
+					<rect x="130.0" y="38.166666666666664" width="9.726684748591708" height="20.666666666666664" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(54%,23%,16%); fill-rule: evenodd;"/>
+					<rect x="130.0" y="69.16666666666667" width="19.76215313999583" height="20.66666666666667" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(54%,23%,16%); fill-rule: evenodd;"/>
+					<rect x="130.0" y="100.16666666666667" width="71.48341331107866" height="20.66666666666667" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(54%,23%,16%); fill-rule: evenodd;"/>
+					<rect x="137.87398289171708" y="7.166666666666667" width="6.6388483204673605" height="20.666666666666668" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(81%,52%,24%); fill-rule: evenodd;"/>
+					<rect x="139.7266847485917" y="38.166666666666664" width="25.629042353432084" height="20.666666666666664" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(81%,52%,24%); fill-rule: evenodd;"/>
+					<rect x="149.76215313999583" y="69.16666666666667" width="31.495931566868336" height="20.66666666666667" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(81%,52%,24%); fill-rule: evenodd;"/>
+					<rect x="201.48341331107866" y="100.16666666666667" width="175.54350093886916" height="20.66666666666667" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(81%,52%,24%); fill-rule: evenodd;"/>
+					<rect x="144.51283121218444" y="7.166666666666667" width="3.705403713749206" height="20.666666666666668" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,65%,62%); fill-rule: evenodd;"/>
+					<rect x="165.3557271020238" y="38.166666666666664" width="3.8597955351554276" height="20.666666666666664" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,65%,62%); fill-rule: evenodd;"/>
+					<rect x="181.25808470686417" y="69.16666666666667" width="4.477362820780314" height="20.66666666666667" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,65%,62%); fill-rule: evenodd;"/>
+					<rect x="377.0269142499478" y="100.16666666666667" width="99.42833298560402" height="20.66666666666667" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,65%,62%); fill-rule: evenodd;"/>
+					<rect x="148.21823492593364" y="7.166666666666667" width="194.53369497183394" height="20.666666666666668" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(18%,41%,27%); fill-rule: evenodd;"/>
+					<rect x="169.21552263717922" y="38.166666666666664" width="54.345921134988544" height="20.666666666666664" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(18%,41%,27%); fill-rule: evenodd;"/>
+					<rect x="185.73544752764448" y="69.16666666666667" width="58.20571667014397" height="20.66666666666667" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(18%,41%,27%); fill-rule: evenodd;"/>
+					<rect x="476.45524723555184" y="100.16666666666667" width="12.660129355309834" height="20.66666666666667" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(18%,41%,27%); fill-rule: evenodd;"/>
+					<rect x="342.7519298977676" y="7.166666666666667" width="229.11746296682657" height="20.666666666666668" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(83%,90%,85%); fill-rule: evenodd;"/>
+					<rect x="223.56144377216776" y="38.166666666666664" width="646.4385562278322" height="20.666666666666664" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(83%,90%,85%); fill-rule: evenodd;"/>
+					<rect x="243.94116419778845" y="69.16666666666667" width="552.2595451700397" height="20.66666666666667" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(83%,90%,85%); fill-rule: evenodd;"/>
+					<rect x="489.1153765908617" y="100.16666666666667" width="70.55706238264139" height="20.66666666666667" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(83%,90%,85%); fill-rule: evenodd;"/>
+					<g transform="">
+						<g transform=" matrix(1,0,0,1,165.741707,110.5)">
+							<text x="-7.634765625" y="-3.2" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,-6) scale(1,-1)">463</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,165.510119,79.5)">
+							<text x="-7.634765625" y="-3.2" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,-6) scale(1,-1)">204</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,289.255164,110.5)">
+							<text x="-11.451171875" y="-3.2" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,-6) scale(1,-1)">1.137</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,426.741081,110.5)">
+							<text x="-7.634765625" y="-3.2" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,-6) scale(1,-1)">644</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,245.485082,17.5)">
+							<text x="-11.451171875" y="-3.2" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,-6) scale(1,-1)">1.260</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,196.388483,48.5)">
+							<text x="-7.634765625" y="-3.2" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,-6) scale(1,-1)">352</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,214.838306,79.5)">
+							<text x="-7.634765625" y="-3.2" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(100%,100%,100%); stroke:none;" transform="translate(0,-6) scale(1,-1)">377</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,457.310661,17.5)">
+							<text x="-11.451171875" y="-3.2" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,-6) scale(1,-1)">1.484</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,546.780722,48.5)">
+							<text x="-11.451171875" y="-3.2" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,-6) scale(1,-1)">4.187</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,520.070937,79.5)">
+							<text x="-11.451171875" y="-3.2" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,-6) scale(1,-1)">3.577</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,524.393908,110.5)">
+							<text x="-7.634765625" y="-3.2" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,-6) scale(1,-1)">457</text>
+						</g>
+					</g>
+				</g>
+				<g transform="">
+					<g transform="">
+						<path d="M 130,2 L 130,126 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+					</g>
+					<g transform="">
+						<path d="M 130,2 L 125,2 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 130,33 L 125,33 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 130,64 L 125,64 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 130,95 L 125,95 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 130,126 L 125,126 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+					</g>
+					<g transform="">
+						<g transform=" matrix(1,0,0,1,125,17.5)">
+							<text x="-77.61621093750001" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">Recém-chegados</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,125,48.5)">
+							<text x="-94.92626953125001" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">Engajados ao ar livre</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,125,79.5)">
+							<text x="-91.15136718750001" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">Engajados em vídeo</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,125,110.5)">
+							<text x="-42.62255859375001" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">Distantes</text>
+						</g>
+					</g>
+				</g>
+				<g transform=""/>
+			</g>
+		</g>
+	</g>
+</svg>

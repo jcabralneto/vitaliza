@@ -1,0 +1,53 @@
+<svg width="880" height="112" preserveAspectRatio="xMinYMin meet" viewBox="0 0 880 112" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="880" height="112"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-112)" style="clip-path: url(#clip)">
+		<g transform="">
+			<text x="0" y="100" style="font-family: DejaVu Sans, Verdana, sans-serif; font-weight: bold; font-size: 10px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,200) scale(1,-1)">Saldo de uma rodada, sem o cupom (R$)</text>
+			<g transform="">
+				<g transform="">
+					<rect x="76.66666666666667" y="39.86825102223588" width="186.66666666666669" height="17.631390024706533" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,65%,62%); fill-rule: evenodd;"/>
+					<rect x="356.6666666666667" y="57.499641046942415" width="186.66666666666669" height="3.9581250778665336" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(18%,41%,27%); fill-rule: evenodd;"/>
+					<rect x="636.6666666666666" y="57.499641046942415" width="186.66666666666663" height="18.75029912754799" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(18%,41%,27%); fill-rule: evenodd;"/>
+					<g transform="">
+						<g transform=" matrix(1,0,0,1,170,30.868251)">
+							<text x="-24.073242187500004" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">−R$ 4.721</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,450,70.457766)">
+							<text x="-24.073242187500004" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">+R$ 1.060</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,730,85.24994)">
+							<text x="-24.073242187500004" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">+R$ 5.020</text>
+						</g>
+					</g>
+				</g>
+				<g transform="">
+					<g transform="">
+						<path d="M 30,57.499641 L 870,57.499641 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+					</g>
+					<g transform="">
+						<path d="M 30,57.499641 L 30,52.499641 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 310,57.499641 L 310,52.499641 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 590,57.499641 L 590,52.499641 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 870,57.499641 L 870,52.499641 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+					</g>
+					<g transform="">
+						<g transform=" matrix(1,0,0,1,170,19)">
+							<text x="-23.816162109375004" y="-9.0" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-18) scale(1,-1)">sem efeito</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,450,19)">
+							<text x="-37.74023437500001" y="-9.0" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-18) scale(1,-1)">efeito de 30 dias</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,730,19)">
+							<text x="-37.74023437500001" y="-9.0" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-18) scale(1,-1)">efeito de 52 dias</text>
+						</g>
+					</g>
+				</g>
+				<g transform=""/>
+			</g>
+		</g>
+	</g>
+</svg>
