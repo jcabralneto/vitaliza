@@ -5,7 +5,8 @@ from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 import csv,json,webbrowser,os
 from urllib.parse import urlparse, parse_qs
 ROOT=Path(__file__).resolve().parents[1]
-PERFIS=ROOT/'dados/processados/s10/perfis.csv'
+PERFIS = ROOT / 'dados/processados/s10/perfis_modelo.csv'
+MODELO_RENOVACAO = ROOT / 'dados/saidas/s10/modelo_renovacao.json'
 INTERFACE=Path(__file__).with_name('interface.html')
 DEMO_SINTETICA = False
 
@@ -14,16 +15,32 @@ def customer(customer_id):
     if DEMO_SINTETICA:
         from demo_sintetica import consultar
         return consultar(customer_id)
-    with PERFIS.open(encoding="utf-8") as stream:
-        for row in csv.DictReader(stream):
-            if row['perfil_id']==customer_id:
-                return {key:row[key] for key in ['persona','grupo','score','atividades','tempo_assinatura_dias']}
+    from previsao_renovacao import DadosModeloInvalidos, prever
+
+    with PERFIS.open(encoding="utf-8", newline="") as stream:
+        for perfil in csv.DictReader(stream):
+            if perfil.get('perfil_id') != customer_id:
+                continue
+            score, acima_limiar = prever(perfil, MODELO_RENOVACAO)
+            try:
+                return {
+                    'persona': perfil['persona'],
+                    'grupo': 'Classificação pendente',
+                    'atividades': int(float(perfil['atividades'])),
+                    'tempo_assinatura_dias': int(perfil['tempo_assinatura_dias']),
+                    'score': score,
+                    'acima_limiar': acima_limiar,
+                }
+            except (KeyError, TypeError, ValueError, OverflowError) as erro:
+                raise DadosModeloInvalidos('Perfil incompleto. Execute a reprodução S10.') from erro
     raise ValueError('Perfil inexistente.')
+
+
 def pode_gerar(cliente):
     if DEMO_SINTETICA:
         from demo_sintetica import GRUPO_DESAFIO
         return cliente['grupo'] == GRUPO_DESAFIO
-    return cliente['grupo'] == 'Convite'
+    return False
 
 
 def generate(cliente, motor):
@@ -39,8 +56,7 @@ def configuracao():
         return {"sintetica": True, "exemplos": EXEMPLOS}
     return {
         "sintetica": False,
-        "exemplos": [("V00060", "Exemplo de convite"), ("V00047", "Exemplo de controle"),
-                     ("V00001", "Fora do piloto")],
+        "exemplos": [(codigo, f"Perfil {codigo}") for codigo in ("V00060", "V00047", "V00001")],
     }
 
 
@@ -59,14 +75,19 @@ class Handler(BaseHTTPRequestHandler):
             responder_json(self, 200, configuracao())
             return
         if parsed.path=='/api/perfil':
+            from previsao_renovacao import DadosModeloInvalidos
+
             try:
                 code=parse_qs(parsed.query).get('id',[''])[0]
                 record=customer(code)
                 data={**record,'perfil_id':code,'pode_gerar':pode_gerar(record)}
                 status=200
-            except (ValueError,FileNotFoundError):
+            except (DadosModeloInvalidos, FileNotFoundError):
+                data = {'erro': 'Dados locais indisponíveis. Execute a reprodução S10.'}
+                status = 503
+            except ValueError:
                 erro = ('Perfil sintético indisponível. Escolha um dos exemplos.' if DEMO_SINTETICA
-                        else 'Perfil indisponível. Confira o código e execute a reprodução S10.')
+                        else 'Perfil indisponível. Confira o código escolhido.')
                 data = {'erro': erro}
                 status = 404
             responder_json(self, status, data)
@@ -77,6 +98,9 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         try:
             if self.path!='/api/mensagem':self.send_error(404);return
+            if not DEMO_SINTETICA:
+                responder_json(self, 400, {'erro': 'Geração bloqueada até a integração das ofertas.'})
+                return
             origin=self.headers.get('Origin')
             if origin and origin!=('http://'+self.headers['Host']):self.send_error(403);return
             size=int(self.headers.get('Content-Length',0))

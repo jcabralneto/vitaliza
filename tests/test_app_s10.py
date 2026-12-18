@@ -1,5 +1,8 @@
 """Contratos de decisão e contexto; testes não aprovam o conteúdo pelo grupo."""
+import csv
 import json
+from math import exp
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 from urllib.error import HTTPError
@@ -18,15 +21,15 @@ class Response:
 
 class TestContratos(unittest.TestCase):
     def test_perfis_bloqueados_nao_chamam_modelo(self):
-        for grupo in ['Controle','Fora do piloto']:
+        for grupo in ['Controle', 'Fora do piloto', 'Convite', 'Classificação pendente']:
             with patch('inferencia.gerar') as gerar:
                 with self.assertRaisesRegex(ValueError,'bloqueado'):app.generate(dict(grupo=grupo),'local')
                 gerar.assert_not_called()
 
     def test_perfil_inexistente(self):
-        import tempfile
-        with tempfile.TemporaryDirectory() as d:
-            p=Path(d)/'perfis.csv';p.write_text('perfil_id,persona,grupo,score,atividades,tempo_assinatura_dias\n', encoding="utf-8")
+        with TemporaryDirectory() as d:
+            p = Path(d) / 'perfis_modelo.csv'
+            p.write_text('perfil_id,persona,atividades,tempo_assinatura_dias\n', encoding="utf-8")
             with patch.object(app,'PERFIS',p):
                 with self.assertRaisesRegex(ValueError,'inexistente'):app.customer('V99999')
 
@@ -49,6 +52,66 @@ class TestContratos(unittest.TestCase):
         with patch('inferencia.urlopen',return_value=Bad()):
             with self.assertRaisesRegex(ValueError,'revisão editorial'):
                 inferencia.gerar(dict(persona='Novatos',grupo='Convite',score='0.22',atividades='4',tempo_assinatura_dias='27'))
+
+
+class TestPrevisaoRenovacao(unittest.TestCase):
+    def setUp(self):
+        from previsao_renovacao import FEATURES_RENOVACAO
+
+        pasta = self.enterContext(TemporaryDirectory())
+        self.perfis = Path(pasta) / "perfis_modelo.csv"
+        self.modelo = Path(pasta) / "modelo_renovacao.json"
+        self.enterContext(patch.multiple(app, PERFIS=self.perfis, MODELO_RENOVACAO=self.modelo))
+        self.pesos = dict.fromkeys(FEATURES_RENOVACAO, 0.0)
+        self.pesos["intercepto"] = -2.0
+        self.pesos["desligada_mensal"] = 3.0
+        self._gravar_modelo()
+        perfil = dict.fromkeys(FEATURES_RENOVACAO, 0.0)
+        perfil.update(persona="Distantes", atividades=0, tempo_assinatura_dias=200, score=0.99)
+        with self.perfis.open("w", encoding="utf-8", newline="") as arquivo:
+            writer = csv.DictWriter(arquivo, fieldnames=["perfil_id", *perfil])
+            writer.writeheader()
+            writer.writerow(dict(perfil, perfil_id="V00001", mensal=1))
+            writer.writerow(dict(perfil, perfil_id="V00002", mensal=1, desligada_mensal=1))
+            writer.writerow(dict(perfil, perfil_id="V00003", desligada_anual_perto=1))
+
+    def _gravar_modelo(self):
+        dados = {
+            "coeficientes": self.pesos,
+            "logistica_renovacao": {"limiar": 0.5},
+            "logistica_base": {"limiar": 0.9},
+        }
+        self.modelo.write_text(json.dumps(dados), encoding="utf-8")
+
+    def test_fluxo_normal_calcula_risco_e_ignora_score_pronto(self):
+        primeiro, segundo, terceiro = (app.customer(f"V{i:05d}") for i in range(1, 4))
+        self.assertAlmostEqual(primeiro["score"], 1 / (1 + exp(2)))
+        self.assertAlmostEqual(segundo["score"], 1 / (1 + exp(-1)))
+        self.assertAlmostEqual(terceiro["score"], primeiro["score"])
+        self.assertFalse(primeiro["acima_limiar"])
+        self.assertTrue(segundo["acima_limiar"])
+        self.assertEqual(segundo["grupo"], "Classificação pendente")
+        self.assertFalse(app.pode_gerar(segundo))
+        self.assertNotIn("desligada_mensal", segundo)
+
+        self.pesos["desligada_mensal"] = 2.0
+        self._gravar_modelo()
+        no_limiar = app.customer("V00002")
+        self.assertEqual(no_limiar["score"], 0.5)
+        self.assertTrue(no_limiar["acima_limiar"])
+
+    def test_modelo_incompleto_e_perfil_desatualizado_exigem_reproducao(self):
+        from previsao_renovacao import DadosModeloInvalidos
+
+        del self.pesos["loja"]
+        self._gravar_modelo()
+        with self.assertRaisesRegex(DadosModeloInvalidos, "reprodução S10"):
+            app.customer("V00001")
+        self.pesos["loja"] = 0.0
+        self._gravar_modelo()
+        self.perfis.write_text("perfil_id,score\nV00001,0.99\n", encoding="utf-8")
+        with self.assertRaisesRegex(DadosModeloInvalidos, "reprodução S10"):
+            app.customer("V00001")
 
 
 class TestDemonstracaoSintetica(unittest.TestCase):

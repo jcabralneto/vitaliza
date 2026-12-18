@@ -36,6 +36,7 @@ def snapshot(day):
     age = (t-f.inicio_ts).dt.days
     # Proxy de proximidade do aniversário anual; não é a data contratual.
     f['anual_perto'] = (f.plano=='anual') & (age%365>=305)
+    f['dias_modelo'] = age
     f['idade_log'] = np.log1p(age)
     f['uso_log'] = np.log1p(f.atividades)
     f['mensal'] = f.plano=='mensal'
@@ -149,6 +150,17 @@ report['teste_regra_vencimento'] = dict(
 # Chaves de demonstração sem identificação comercial.
 f=f.sort_values('user_id').reset_index(drop=True)
 f['perfil_id']=['V%05d'%i for i in range(1,len(f)+1)]
+# Entrada local do app. O score é calculado quando um perfil é consultado.
+nomes_segmentos = {
+    'Adormecidos': 'Distantes',
+    'Rotina em casa': 'Engajados em vídeo',
+    'Rua e ritmo': 'Engajados ao ar livre',
+    'Novatos': 'Recém-chegados',
+}
+perfis_modelo = f[['perfil_id', 'persona', 'atividades', 'dias_modelo', *FEATURES_RENOVACAO]].copy()
+perfis_modelo['persona'] = perfis_modelo.persona.replace(nomes_segmentos)
+perfis_modelo[list(FEATURES_RENOVACAO)] = perfis_modelo[list(FEATURES_RENOVACAO)].astype(float)
+perfis_modelo.rename(columns={'dias_modelo': 'tempo_assinatura_dias'}, inplace=True)
 # Sorteio demonstrativo reproduzível. Uma implantação deve verificar elegibilidade no dia.
 f['grupo']='Fora do piloto'
 idx=f.index[f.elegivel].to_numpy()
@@ -158,6 +170,7 @@ report['comparacao_ofertas'] = comparar_ofertas(f.loc[f.grupo.eq('Convite')], re
 (out / 'modelo_renovacao.json').write_text(
     json.dumps(modelo, indent=2, ensure_ascii=False, allow_nan=False) + '\n', encoding='utf-8')
 risco.to_csv(perfis_out / 'risco_modelo.csv', index=False, encoding='utf-8')
+perfis_modelo.to_csv(perfis_out / 'perfis_modelo.csv', index=False, encoding='utf-8')
 (out/'resultados.json').write_text(json.dumps(report,indent=2,ensure_ascii=False), encoding="utf-8")
 f[['grupo','perfil_id','persona','plano','score','atividades','tempo_assinatura_dias','elegivel']].to_csv(perfis_out/'perfis.csv',index=False,float_format='%.9f')
 (perfis_out/'mapeamento_ids_RESTRITO.csv').write_text(f[['perfil_id','user_id']].to_csv(index=False), encoding="utf-8")

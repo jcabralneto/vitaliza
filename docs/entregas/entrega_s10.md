@@ -15,7 +15,9 @@ A S10 usa o [enunciado V1](../enunciado.md) e o retrato de 14.753 pagantes ativo
 
 Seguir o README para instalar requirements.txt e obter os originais autorizados. Executar `python src/reproduzir_entrega_s10.py`; isso refaz as frentes da S5, os testes, a análise S10 e os documentos. Os notebooks 08 e 09 apresentam o raciocínio e são publicados sem saídas, conforme AGENTS.md. Tabelas e gráficos agregados são publicados separadamente. Dados individuais e o mapeamento dos códigos do aplicativo ficam em dados/, fora do Git.
 
-Execute `python app/app_vitaliza.py` para abrir o app com os perfis gerados. A API local usa `VITALIZA_LLM_URL` e `VITALIZA_LLM_MODELO`. O app gera rascunhos para o grupo Convite a partir de persona, risco, uso e tempo de assinatura. O texto deve omitir o score e evitar promessas de resultado.
+Depois de reproduzir a S10, execute `python app/app_vitaliza.py`. Ao consultar um perfil, o app lê as variáveis de `dados/processados/s10/perfis_modelo.csv` e calcula o risco com os coeficientes e o limiar de `dados/saidas/s10/modelo_renovacao.json`. Esses arquivos permanecem locais. O app mostra a posição em relação ao limiar. A classificação por grupo depende da #54, e a geração de mensagens permanece bloqueada nesse fluxo até a integração das ofertas e dos briefings da #56.
+
+Para testar com perfis inventados, use `python app/app_vitaliza.py --demo-sintetica`. O modo sintético permite gerar um rascunho de desafio via API compatível com o endpoint de chat, configurada por `VITALIZA_LLM_URL` e `VITALIZA_LLM_MODELO`.
 
 ## Modelo de saída em 60 dias
 
