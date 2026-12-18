@@ -11,6 +11,7 @@ import re
 from functools import lru_cache
 from html import escape
 from pathlib import Path
+from math import exp, factorial
 from statistics import NormalDist
 
 import pandas as pd
@@ -25,6 +26,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Paragraph, Table, TableStyle
 
 import retorno_grupos_s5 as risco
+from preparar_diagnostico_s5 import FEES, money_cents, timestamps
 
 ROOT = Path(__file__).resolve().parents[1]
 JOHN = ROOT / "dados/saidas/s5_john"
@@ -39,6 +41,8 @@ DECISOES = ROOT / "decisoes.md"
 SAIDA = ROOT / "saidas/deck"
 
 CAC = 118  # enunciado, seção 03
+LIMIAR_DE_COMPARACAO = 0.12  # só para mostrar a troca; o limiar adotado vem da validação
+CUSTO_DE_SERVIR = 4.20  # por pessoa por mês, enunciado, seção 03
 SEGMENTOS = ["Distantes", "Engajados em vídeo", "Engajados ao ar livre", "Recém-chegados"]
 VERDE, VERDE_CLARO, CINZA, TEXTO = (colors.HexColor(c) for c in ("#2f6b45", "#e1eee3", "#9aa89f", "#1d2b22"))
 LARGURA, ALTURA, MARGEM = 960, 540, 40
@@ -179,7 +183,15 @@ def cruzamento():
         datas[dia] = {"alertados": antes.saiu[alerta].mean() * 100, "sem": antes.saiu[sem].mean() * 100,
                       "nao_acordar": antes.saiu[antes.grupo == "Não acordar"].mean() * 100,
                       "demais": antes.saiu[antes.grupo == "Demais"].mean() * 100,
-                      "previsto": pontuar(antes).mean() * 100, "observado": antes.saiu.mean() * 100}
+                      "previsto": pontuar(antes).mean() * 100, "observado": antes.saiu.mean() * 100,
+                      "saidas": int(antes.saiu.sum()), "capturadas": int(antes.saiu[alerta].sum()),
+                      "saidas_desligadas": int(antes.saiu[antes.desligada].sum())}
+        renovam = antes[~antes.desligada]
+        p_renovam = pontuar(renovam)
+        for nome, corte in (("atual", limiar), ("menor", LIMIAR_DE_COMPARACAO)):
+            alertados = renovam.saiu[p_renovam >= corte]
+            datas[dia][nome] = {"alertados": len(alertados), "precisao": alertados.mean() * 100,
+                                "recall": alertados.sum() / renovam.saiu.sum() * 100}
     return tabela, datas, limiar, previsto, f.p.mean() * 100
 
 
@@ -192,6 +204,28 @@ def modelo():
 def saidas_por_canal():
     canal = csv(JOHN, "churn_por_canal_mes.csv").query("'2026-06' <= mes <= '2026-09'").groupby("canal_cobranca").perdas.sum()
     return float(canal[["app_store", "google_play"]].sum()), float(canal[["web_cartao", "web_pix"]].sum())
+
+
+def contribuicao_de_quem_saiu_pelo_site():
+    """Saídas pelo site de junho a setembro de 2026 e a contribuição mensal média dessas pessoas, pela última cobrança aprovada."""
+    _, _, periodos, _ = risco.carregar_base()
+    pagos = risco.ler("pagamentos")
+    pagos = pagos[pagos.status == "aprovado"].copy()
+    pagos["ts"], pagos["centavos"] = timestamps(pagos.data_hora), money_cents(pagos.valor)
+    pagos = pagos.sort_values(["ts", "pagamento_id"]).drop_duplicates(["user_id", "ts", "centavos"])
+    partes = []
+    for inicio in pd.date_range("2026-06-01", "2026-09-01", freq="MS"):
+        saidas = periodos[(periodos.inicio_ts < inicio) & (periodos.fim_ts >= inicio)
+                          & (periodos.fim_ts < inicio + pd.offsets.MonthBegin(1))
+                          & periodos.canal_cobranca.isin(["web_cartao", "web_pix"])]
+        ultima = pagos.merge(saidas[["user_id", "fim_ts", "plano"]], on="user_id")
+        ultima = ultima[ultima.ts < ultima.fim_ts].drop_duplicates("user_id", keep="last")
+        assert len(ultima) == len(saidas), "saída pelo site sem cobrança anterior"
+        partes.append(ultima)
+    x = pd.concat(partes)
+    assert x.metodo.map(FEES).notna().all()
+    liquido = x.centavos / 100 / x.plano.map({"anual": 12, "mensal": 1}) * (1 - x.metodo.map(FEES))
+    return len(x), float((liquido - CUSTO_DE_SERVIR).mean())
 
 
 def segmentos():
@@ -211,17 +245,21 @@ def slide_diagnostico():
     ltv = contrib / (ano.loc[2026] / 100)
     pico, set_ = mensal.loc["2026-04"], mensal.loc["2026-09"]
     assert mensal.churn_pct.idxmax() == "2026-04", "o pior mês mudou: reescreva o texto"
+    deste_ano = mensal[mensal.index >= "2026-01"].churn_pct
+    assert deste_ano.idxmin() == "2026-09" and set_.churn_pct < ano.loc[2025], "setembro mudou: reescreva o título e o texto"
+    baixo, alto = mensal.loc["2025-06"].churn_pct, mensal.loc["2025-08"].churn_pct
+    assert baixo < set_.churn_pct + 0.1 and alto > baixo + 1
     meses = "jan fev mar abr mai jun jul ago set out nov dez".split()
     nomes = [meses[int(m[5:]) - 1] + "/" + m[2:4] for m in mensal.index]
     return {
-        "titulo": f"O churn subiu de {br(ano.loc[2025], 2)}% para {br(ano.loc[2026], 2)}% ao mês, com pico de "
-                  f"{br(pico.churn_pct, 2)}% em abril",
+        "titulo": f"O churn médio subiu de {br(ano.loc[2025], 2)}% para {br(ano.loc[2026], 2)}% ao mês; caiu desde o pico de "
+                  f"abril e fechou setembro em {br(set_.churn_pct, 2)}%",
         "tiles": [
             (f"{br(ano.loc[2025], 2)}%", "churn médio mensal em 2025"),
             (f"{br(ano.loc[2026], 2)}%", "churn médio mensal de jan a set/2026"),
             ("R$ " + br(ler_json(S10)["liquido_perdido_set"] / 1000, 1) + " mil",
              f"líquidos por mês ligados às {br(set_.perdas)} saídas de setembro"),
-            (br(ltv / CAC, 1), f"LTV/CAC estimado: {rs(contrib)} por mês ÷ churn = {rs(ltv)}, sobre CAC de R$ {CAC}"),
+            (br(ltv / CAC, 1), f"LTV/CAC, estimativa do deck: {rs(contrib)} por mês ÷ churn = {rs(ltv)}, sobre CAC de R$ {CAC}"),
         ],
         "graficos": [("01_saidas_mes", barras(
             "Saídas de assinantes por mês, jan/2025 a set/2026", nomes, [float(v) for v in mensal.perdas], 880, 190,
@@ -233,11 +271,13 @@ def slide_diagnostico():
             f"{br(plano.loc[('2026-04', 'anual')], 1)}% no mesmo mês. Hipótese a testar, não causa provada.",
             f"Sem treino no mês anterior, {br(uso.loc['0 treinos'], 1)}% saem; com oito ou mais, {br(uso.loc['8+ treinos'], 1)}% "
             "(2026). É associação, mas é o sinal que chega antes do cancelamento.",
-            "Por que agora: o Strava passou a analisar cada treino (2024) e anunciou a compra do Runna, de planos de corrida (2025).",
+            f"Por que agora: setembro foi o mês mais baixo de 2026, mas um mês não é tendência (em 2025, foi de {br(baixo, 2)}% em "
+            f"junho a {br(alto, 2)}% em agosto); e o Strava passou a analisar cada treino (2024) e anunciou a compra do Runna (2025).",
             "A pergunta: reagir quando a pessoa cancela ou agir antes, pelo que ela está fazendo no app?",
         ],
         "fonte": "Eventos de assinatura, pagamentos e uso mensal até 30/09/2026. Preço, CAC e Strava: enunciado (case v1).",
         "notas": ["Churn do mês = saídas ÷ pagantes no início do mês.",
+                  f"Setembro de 2025 teve {br(mensal.loc['2025-09'].churn_pct, 2)}%: o último mês também está abaixo do mesmo mês do ano anterior.",
                   "LTV: contribuição média (líquido de taxas menos R$ 4,20 de custo de servir) ÷ churn médio de 2026, sem desconto no tempo.",
                   "O valor ligado às saídas soma a última cobrança líquida mensalizada; não é perda futura garantida."],
     }
@@ -250,6 +290,7 @@ def slide_quem_cancela():
     pagantes = int(perfil.assinantes.sum())
     media_churn = churn.expiracoes.sum() / churn.pagantes_inicio.sum() * 100
     media_valor = valor.contribuicao_equivalente_mes.sum() / valor.pagantes.sum()
+    assert churn.loc[3].churn_setembro_pct < media_churn, "os Recém-chegados mudaram: reescreva o texto"
     linhas = [["Segmento", "Pagantes", "Como usa (medianas)", "Saíram em setembro", "Risco em 60 dias (modelo)",
                "Contribuição por pessoa (parte do total)", "Valor × risco"]]
     assert previsto.idxmax() == 0 and previsto.loc[3] > media_risco, "o risco por segmento mudou: reescreva o título"
@@ -274,7 +315,7 @@ def slide_quem_cancela():
     curtos = ["Desligada, vence em breve", "Desligada, vence depois", "Não acordar", "Ligada, em risco", "Demais"]
     cores = [colors.HexColor(c) for c in ("#8c3b2a", "#d0873f", "#9aa89f", "#2f6b45", "#d5e6d9")]
     return {
-        "titulo": "Os Distantes têm o maior risco; os Recém-chegados juntam risco acima da média e o maior valor por pessoa",
+        "titulo": "Os Distantes têm o maior risco; os Recém-chegados juntam risco previsto acima da média e o maior valor por pessoa",
         "graficos": [("02_segmento_risco", empilhado(
             "Pagantes por segmento e grupo de risco, 30/09/2026", SEGMENTOS,
             [[float(v) for v in tabela_risco[g]] for g in risco.GRUPOS], curtos, cores,
@@ -284,8 +325,9 @@ def slide_quem_cancela():
         "corpo": 8.2,
         "texto": 9.6,
         "pontos": [
-            f"Dos {br(em_risco.sum())} em risco que ainda renovam, {br(em_risco.loc[3])} são Recém-chegados. O risco dos Distantes "
-            "vem de quem já desligou a renovação.",
+            f"Dos {br(em_risco.sum())} em risco que ainda renovam, {br(em_risco.loc[3])} são Recém-chegados, que em setembro saíram "
+            f"{br(churn.loc[3].churn_setembro_pct, 1)}% (carteira: {br(media_churn, 2)}%): o risco maior é o previsto para 60 dias. "
+            "O risco dos Distantes vem de quem já desligou a renovação.",
             f"Não acordar: {br(quietos.sum())} anuais que renovam e não treinaram em setembro ({br(quietos.loc[0])} Distantes). "
             f"Ficam sem contato porque saem pouco: {br(ago['nao_acordar'], 1)}% em 60 dias no teste de 01/08, contra "
             f"{br(ago['demais'], 1)}% dos demais.",
@@ -307,29 +349,37 @@ def slide_quem_cancela():
 def slide_caminhos():
     loja, site = saidas_por_canal()
     _, renovam = modelo()
-    perfil, _, valor = segmentos()
     grupos = csv(RETORNO, "grupos.csv").set_index("grupo")
     camp = ler_json(S10)["campanha"]
     ganho = csv(RETORNO, "ganhos_agosto.csv").set_index(["acao", "cenario"]).loc[("desafio", "30 dias")]
-    media = valor.contribuicao_equivalente_mes.sum() / valor.pagantes.sum()
+    saidas_site, valor_a = contribuicao_de_quem_saiu_pelo_site()
+    assert saidas_site == site, "as saídas pelo site divergem de churn_por_canal_mes.csv"
     site_mes = site / 4
     risco_g = grupos.loc["Renovação ligada, em risco"]
     saem_60 = risco_g.pessoas * renovam["precisao"]
-    teto_a = site_mes * media * 3
+    teto_a = site_mes * valor_a * 3
     valor_b = float(csv(RETORNO, "retorno_por_acao.csv").set_index("acao").loc["desafio", "valor_por_quem_fica"])
     em_jogo_b = saem_60 * valor_b / 2
+    assert teto_a > em_jogo_b, "A deixou de ter o teto maior: reescreva o título"
+    teste = cruzamento()[1]["2026-08-01"]
+    alcance_b = teste["capturadas"] / teste["saidas"] * 100
+    alcance_a = site / (loja + site) * 100
+    assert alcance_a > alcance_b, "B passou a alcançar mais que A: reescreva o texto"
     return {
-        "titulo": "O valor em jogo é parecido nos dois caminhos; só a prevenção tem efeito testado em sorteio, ainda incerto",
+        "titulo": "No papel, o teto de A é maior; só a prevenção alcança quem paga na loja e teve efeito testado em sorteio, "
+                  "ainda incerto",
         "graficos": [("03_saidas_canal", barras(
             "Saídas de junho a setembro de 2026, por onde a pessoa paga", ["Loja (App Store e Google Play)", "Site (cartão e Pix)"],
             [loja, site], 880, 110, lambda v: br(v), deitado=True, cores=[VERDE, CINZA]))],
         "tabela": [
             ["Critério", "A · Oferta ao cancelar no site", "B · Prevenção por sinais de uso"],
-            ["Alcance", f"só quem cancela no site: no máximo {br(site)} de {br(loja + site)} saídas ({br(site / (loja + site) * 100)}%)",
-             "todos os canais, antes do cancelamento"],
+            ["Alcance", f"só quem cancela no site: no máximo {br(site)} das {br(loja + site)} saídas de junho a setembro "
+             f"({br(alcance_a)}%)",
+             f"todos os canais, antes do cancelamento; no teste de 01/08, achou {br(teste['capturadas'])} das "
+             f"{br(teste['saidas'])} saídas em 60 dias ({br(alcance_b)}%)"],
             ["Impacto: 3 meses de contribuição de quem sairia",
-             f"teto de {rs(teto_a)} por mês ({br(site_mes)} saídas × {rs(media * 3)})",
-             f"{rs(em_jogo_b)} por mês ({br(saem_60)} saídas esperadas em 60 dias × R$ {br(valor_b, 2)}, ÷ 2)"],
+             f"teto de {rs(teto_a)} por mês ({br(site_mes)} saídas × R$ {br(valor_a * 3, 2)}, de quem saiu pelo site)",
+             f"{rs(em_jogo_b)} por mês ({br(saem_60)} saídas esperadas em 60 dias × R$ {br(valor_b, 2)}, de quem está em risco, ÷ 2)"],
             ["Efeito", "nenhum teste feito",
              f"desafio em quem está em risco: +{br(ganho.ganho_pp, 1)} p.p. de permanência em 30 dias (IC 95%: {br(ganho.ic95_inf, 1)} a "
              f"{br(ganho.ic95_sup, 1)}); na base toda, saída de {br(camp['desafio']['mean'] * 100, 2)}% contra "
@@ -340,12 +390,19 @@ def slide_caminhos():
             ["Frente ao Strava", "reage ao pedido de saída; não personaliza o treino", "usa o histórico de treino para personalizar"],
         ],
         "larguras": [1.2, 2, 2.4],
-        "pontos": ["O melhor argumento de A é agir sobre quem já decidiu, sem incomodar os outros. Mas não vê a loja, onde está a "
-                   "maioria das saídas, e não há teste do efeito."],
-        "fonte": "Expirações por canal nos eventos de assinatura; modelo testado em 01/08/2026; campanha sorteada de 10/08/2026.",
+        "pontos": [f"O melhor argumento de A é alcançar mais ({br(alcance_a)}% das saídas, contra {br(alcance_b)}%), com teto maior e "
+                   f"sem incomodar os outros. Mas isso supõe reter todos, A não vê a loja ({br(loja / (loja + site) * 100)}% das saídas) "
+                   f"e não há teste do efeito. Quem já desligou a renovação ({br(teste['saidas_desligadas'] / teste['saidas'] * 100)}% "
+                   "das saídas do teste) fica com a reação do slide 5."],
+        "fonte": "Eventos de assinatura e pagamentos de junho a setembro de 2026; modelo testado em 01/08/2026; campanha sorteada "
+                 "de 10/08/2026.",
         "notas": ["O teto de A supõe que a oferta retém todas as saídas pelo site, inclusive as de falha de pagamento; é o máximo, não a estimativa.",
+                  "Cada lado usa a contribuição do próprio público: A, a de quem saiu pelo site de junho a setembro (média mensal "
+                  "das quatro safras, pela última cobrança aprovada); B, a de quem está em risco no corte.",
                   "Em B, as saídas esperadas são os alertados vezes a precisão do teste; o ciclo de 60 dias foi dividido por 2.",
-                  "Saídas contam quem assinava no início de cada mês, como o churn do slide 1; quem entrou e saiu no mesmo mês fica fora."],
+                  "Saídas contam quem assinava no início de cada mês, como o churn do slide 1; quem entrou e saiu no mesmo mês fica fora.",
+                  "Os alcances vêm de janelas diferentes (A, junho a setembro; B, 60 dias a partir de 01/08): compare as proporções.",
+                  f"{br(teste['capturadas'])} são as saídas achadas no teste; {br(saem_60)}, as esperadas entre os alertados do corte."],
     }
 
 
@@ -354,6 +411,8 @@ def slide_recomendacao():
     m, r = modelo()
     em_risco = tabela_risco["Renovação ligada, em risco"]
     acoes, total, _ = custos_rodada()
+    atual, menor = datas["2026-08-01"]["atual"], datas["2026-08-01"]["menor"]
+    assert round(atual["recall"]) == round(r["recall"] * 100), "o teste do deck diverge das métricas do modelo"
     reacao = (acoes.loc["atendimento", "custo_fixo"] + acoes.loc["whatsapp", "custo_fixo"]) / total.custo_fixo * 100
     linhas = [["Segmento", "Em risco", "Quando e em que tom", "Hipótese de saída a testar", "Teste e medida"]]
     textos = {
@@ -369,7 +428,7 @@ def slide_recomendacao():
         "tiles": [
             (f"{br(limiar * 100, 1)}%", "de risco em 60 dias: o limiar do alerta"),
             (f"{br(r['recall'] * 100)}%", "das saídas de quem ainda renova são encontradas"),
-            (f"{br(r['precisao'] * 100)}%", "dos alertados saem em 60 dias"),
+            (f"{br(r['precisao'] * 100)}%", "dos alertados, entre quem ainda renova, saem em 60 dias"),
             (br(r["auc"], 2), f"AUC entre quem renova ({br(m.auc, 2)} em toda a base)"),
         ],
         "graficos": [("04_alerta_confirmado", agrupado(
@@ -384,7 +443,10 @@ def slide_recomendacao():
         "pontos": [
             "Três razões: alcança quem paga na loja; o contato custa centavos, então alertar quem ficaria custa pouco; e o efeito "
             "é medido contra um grupo de controle antes de ampliar.",
-            "Limiar: percentil 80 da validação (decisão de 16/12). Subir reduz alertas sem saída e deixa mais saídas de fora.",
+            f"Limiar: percentil 80 da validação, {br(limiar * 100, 1)}% (decisão de 16/12). No teste, com "
+            f"{br(LIMIAR_DE_COMPARACAO * 100)}% o modelo acharia {br(menor['recall'])}% das saídas de quem renova, e não "
+            f"{br(atual['recall'])}%, mas alertaria {br(menor['alertados'])} pessoas em vez de {br(atual['alertados'])}, com "
+            f"{br(menor['precisao'])}% de acerto contra {br(atual['precisao'])}%. O ganho do desafio só foi medido acima do limiar atual.",
             f"Quem desliga a renovação recebe uma reação (slide 5), onde está {br(reacao)}% do custo da rodada.",
             "Marcos propostos: semana 4, consentimento e sorteio prontos; semana 6, início do contato; semana 10, primeira leitura "
             "para manter, ajustar ou parar. Se o consentimento atrasar, os outros marcos atrasam junto.",
@@ -426,6 +488,21 @@ def slide_plano():
     atendidos = int(acoes.loc["atendimento", "tratados"])
     assert em_risco - controle_desafio - amostra == int(acoes.loc["desafio", "tratados"])
 
+    medidos = csv(RETORNO, "ganhos_agosto.csv").set_index(["acao", "cenario"])
+
+    def ganho(acao):
+        d30, d52 = medidos.loc[(acao, "30 dias")], medidos.loc[(acao, "52 dias")]
+        if d30.ganho_pp == d52.ganho_pp:
+            return f"+{br(d30.ganho_pp, 2)} (IC {br(d30.ic95_inf, 2)} a {br(d30.ic95_sup, 2)})"
+        return f"+{br(d30.ganho_pp, 2)} / +{br(d52.ganho_pp, 2)}"  # duas casas: o CSV já vem arredondado
+
+    def por_pessoa(chave):
+        return "R$ " + br(acoes.loc[chave, "valor_por_quem_fica"], 2)
+
+    zap_ic = medidos.loc[("whatsapp", "30 dias")]
+    assert zap_ic.ic95_inf < 0 < zap_ic.ic95_sup, "o ganho do WhatsApp mudou: reescreva o texto"
+    peso_atendimento = acoes.loc["atendimento", "custo_fixo"] / total.custo_fixo * 100
+
     def valores(chave):
         a = acoes.loc[chave]
         return [rs(a.custo_fixo), rs(a.resultado_zero, True), rs(a["resultado_30 dias"], True), rs(a["resultado_52 dias"], True)]
@@ -442,27 +519,33 @@ def slide_plano():
             "Saldo de uma rodada, sem o cupom (R$)", ["sem efeito", "efeito de 30 dias", "efeito de 52 dias"],
             cenarios, 880, 112, lambda v: rs(v, True), cores=[CINZA, VERDE, VERDE]))],
         "tabela": [
-            ["Sinal e gatilho", "Canal e oferta", "Tratados / controle", "Custo", "Sem efeito", "30 dias", "52 dias"],
+            ["Sinal e gatilho", "Canal e oferta", "Tratados / controle", "Ganho 30 / 52 dias (p.p.)", "Valor por quem fica",
+             "Custo", "Sem efeito", "30 dias", "52 dias"],
             ["Em risco, na lista mensal do modelo", "e-mail e push: desafio de 6 semanas",
-             f"{br(acoes.loc['desafio', 'tratados'])} / {br(controle_desafio)}", *valores("desafio")],
+             f"{br(acoes.loc['desafio', 'tratados'])} / {br(controle_desafio)}", ganho("desafio"), por_pessoa("desafio"),
+             *valores("desafio")],
             ["Desligou, anual a até 60 dias do fim", "atendimento humano: 1 mês grátis se religar",
-             f"{br(atendidos)} / {br(atendidos)}", *valores("atendimento")],
+             f"{br(atendidos)} / {br(atendidos)}", "sem medida", por_pessoa("atendimento") + " − mês grátis",
+             *valores("atendimento")],
             ["Desligou, anual com mais de 60 dias", "WhatsApp: plano de treino (proposta)",
-             f"{br(zap_tratados)} / {br(depois - zap_tratados)}", *valores("whatsapp")],
-            ["Total sem o cupom", "", br(total.tratados), *valores("total sem o cupom")],
+             f"{br(zap_tratados)} / {br(depois - zap_tratados)}", ganho("whatsapp"), por_pessoa("whatsapp"), *valores("whatsapp")],
+            ["Total sem o cupom", "", br(total.tratados), "", "", *valores("total sem o cupom")],
             ["Amostra do em risco (mensal)", "30% por 3 meses, com 10% de resgate", f"{br(amostra)} (dentro do em risco)",
-             *[rs(acoes.loc["cupom, resgate de 10%"].custo_fixo), *valores("cupom, resgate de 10%")[1:]]],
-            ["Desligou, mensal (no dia)", "e-mail: pausa de até 60 dias", "metade / metade", "menos de R$ 5", "não estimado", "", ""],
+             ganho("cupom"), por_pessoa("desafio"), *valores("cupom, resgate de 10%")],
+            ["Desligou, mensal (no dia)", "e-mail: pausa de até 60 dias", "metade / metade", "sem medida", "", "menos de R$ 5",
+             "não estimado", "", ""],
             ["Não acordar; demais", "nenhum contato; push semanal",
-             f"{br(grupos['Não acordar'])}; {br(grupos['Demais'])}", "R$ 0", "só acompanhar", "", ""],
+             f"{br(grupos['Não acordar'])}; {br(grupos['Demais'])}", "", "", "R$ 0", "só acompanhar", "", ""],
         ],
-        "larguras": [1.9, 2.1, 1.15, 0.75, 0.85, 0.85, 0.85],
-        "corpo": 8.2,
+        "larguras": [1.75, 1.8, 0.95, 1.2, 0.95, 0.65, 0.75, 0.75, 0.75],
+        "corpo": 7.9,
         "texto": 9.4,
         "pontos": [
             f"ROI (saldo ÷ custo): {br(roi[0])}% sem efeito, +{br(roi[1])}% com o de 30 dias, +{br(roi[2])}% com o de 52. Quem fica vale "
             "3 meses de contribuição; a religação do anual, 12.",
-            f"O saldo de 30 dias depende do WhatsApp, cujo ganho foi visto em e-mail e push. Sem ele: {rs(sem_zap)}.",
+            f"O saldo de 30 dias depende do WhatsApp, cujo ganho (religação, medido em e-mail e push) não se distingue de zero. Sem "
+            f"ele: {rs(sem_zap)}. O atendimento é {br(peso_atendimento)}% do custo, não tem ganho medido e só se paga com "
+            f"{br(acoes.loc['atendimento', 'empata_com_pp'], 1)} p.p.: é custo de aprender.",
             f"Orçamento: {rs(teto.valor[0])} com todos os meses grátis ({br(teto.uso_pct[0])}% de R$ 40.000); pior caso com cupom, "
             f"{rs(teto.valor[1])} ({br(teto.uso_pct[1])}%). IA: {rs(ia)} na rodada, premissa de R$ "
             f"{br(float(premissas['ia_por_tratado']), 2)} por pessoa até a cotação do provedor.",
@@ -476,7 +559,6 @@ def slide_plano():
                   f"{br(chance[0])}% das vezes em 30 dias e {br(chance[1])}% em 52.",
                   "Em caixa, a contribuição do WhatsApp só entra na renovação anual; sem ela, o desafio cobre "
                   f"{rs(acoes.loc['desafio', 'contribuicao_mensal_retida_30 dias'] * 3)} dos {rs(total.custo_fixo)} em 3 meses.",
-                  f"O atendimento só se paga com ganho de {br(acoes.loc['atendimento', 'empata_com_pp'], 1)} p.p.: é custo de aprender.",
                   "Onde reproduzir: src/retorno_grupos_s5.py, com as fórmulas em saidas/s5/retorno_grupos/retorno_por_acao.csv."],
     }
 
@@ -494,6 +576,13 @@ def slide_riscos():
     em_risco = int(grupos.loc["Renovação ligada, em risco", "pessoas"])
     cupom_todos = em_risco * (float(premissas["email_por_tratado"]) + float(premissas["ia_por_tratado"]) + resgate)
     quietos = grupos.loc["Não acordar"]
+    esperadas = quietos.pessoas * datas["2026-08-01"]["nao_acordar"] / 100
+    alarme = next(k for k in range(1, 100)
+                  if 1 - sum(exp(-esperadas) * esperadas ** i / factorial(i) for i in range(k)) < 0.02)
+    convidados = int(acoes.loc["desafio", "tratados"])
+    controle = round(em_risco * float(premissas["controle_desafio"]))
+    d = csv(RETORNO, "ganhos_agosto.csv").set_index(["acao", "cenario"]).loc[("desafio", "30 dias")]
+    meia_largura = (d.ic95_sup - d.ic95_inf) / 2 * ((1 / convidados + 1 / controle) / (1 / d.tratados + 1 / d.controle)) ** 0.5
     return {
         "titulo": "O maior risco é ampliar antes de o efeito estar medido; cada risco tem um sinal e um plano B",
         "graficos": [("06_auc_renovacao", barras(
@@ -506,9 +595,11 @@ def slide_riscos():
              "tratados e controle com a mesma permanência em 30 dias", "manter só o desafio e não ampliar"],
             ["Limites do dado: a loja não informa o motivo; efeitos recortados depois do sorteio",
              "segmentos e causas são hipóteses", "o ganho some no controle novo", "tratar tudo como teste; não inferir motivo"],
-            ["Não acordar: o contato antecipar a saída",
-             f"{br(quietos.pessoas)} pessoas, {rs(quietos.pessoas * quietos.contribuicao_mensal_media)} de contribuição por mês",
-             f"saída do grupo acima de {br(datas['2026-08-01']['nao_acordar'], 1)}% em 60 dias", "manter sem contato"],
+            ["Acordar quem ficaria: o convite antecipar a saída",
+             f"{br(convidados)} convidados; {br(quietos.pessoas)} ficam de fora "
+             f"({rs(quietos.pessoas * quietos.contribuicao_mensal_media)} por mês)",
+             f"convidados ficando menos que o controle (IC 95%), ou {alarme} ou mais saídas no Não acordar em 60 dias (propostos)",
+             "parar o convite e manter o Não acordar sem contato"],
             ["LGPD: base legal e consentimento por canal ainda pendentes",
              "sem consentimento, as listas de contato encolhem", "descadastro, reclamação, cadastro sem aceite",
              "não ligar o envio antes das checagens (anexo)"],
@@ -528,6 +619,9 @@ def slide_riscos():
         ],
         "fonte": "Modelo no teste de 01/08/2026; ganhos da campanha de 10/08/2026, com intervalos largos.",
         "notas": ["Os riscos escolhidos são os que mudariam a recomendação se ocorressem.",
+                  f"{alarme} saídas no Não acordar disparam por acaso em menos de 2% das vezes, com a taxa do teste "
+                  f"({br(datas['2026-08-01']['nao_acordar'], 2)}%). No desafio, uma rodada só detecta dano de cerca de "
+                  f"{br(meia_largura, 1)} p.p.",
                   "A AUC não se mede só no controle: ele sai de quem já recebeu alerta ou desligou. Entram na conta quem ficou abaixo "
                   "do limiar e o controle do em risco, com peso pelo tamanho do grupo que representa.",
                   "Os ganhos de agosto são recortes feitos depois do sorteio: hipóteses a testar, não efeito comprovado."],
@@ -580,13 +674,13 @@ def anexo_frentes():
         "titulo": "Anexo · Quem responde por cada frente",
         "tabela": [
             ["Frente", "Dono", "Revisor"],
-            ["Qualidade, exploração e clusterização", "Leonardo", "Kiril"],
+            ["Qualidade, exploração, clusterização e README", "Leonardo", "Kiril"],
             ["Personas, deck e plano de intervenção", "Kiril", "Leonardo"],
-            ["Checagens de qualidade", "Claudinne", "John"],
+            ["Checagens de qualidade, campanha de agosto, executivo e retorno por grupo", "Claudinne", "John"],
             ["Preparação, diagnóstico, valor, modelo e app", "John", "Claudinne"],
         ],
         "larguras": [3, 1, 1],
-        "fonte": "Mapa de frentes do repositório.",
+        "fonte": "Frentes do AGENTS.md, completadas com os donos das issues.",
     }
 
 

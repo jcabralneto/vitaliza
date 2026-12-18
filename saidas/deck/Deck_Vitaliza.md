@@ -2,19 +2,19 @@
 
 Vitaliza · Grupo 01 · Dados até 30/09/2026
 
-## 1 · O churn subiu de 5,62% para 6,62% ao mês, com pico de 8,11% em abril
+## 1 · O churn médio subiu de 5,62% para 6,62% ao mês; caiu desde o pico de abril e fechou setembro em 4,99%
 
 - **5,62%**: churn médio mensal em 2025
 - **6,62%**: churn médio mensal de jan a set/2026
 - **R$ 20,8 mil**: líquidos por mês ligados às 714 saídas de setembro
-- **3,0**: LTV/CAC estimado: R$ 23 por mês ÷ churn = R$ 352, sobre CAC de R$ 118
+- **3,0**: LTV/CAC, estimativa do deck: R$ 23 por mês ÷ churn = R$ 352, sobre CAC de R$ 118
 
 ![01_saidas_mes](graficos/01_saidas_mes.svg)
 
 - Abril de 2026: 1.154 saídas de 14.237. Coincide com o reajuste do mensal em 01/03: no mensal, 14,5% contra 8,7% um ano antes.
 - O preço não explica tudo: o anual, sem reajuste registrado, foi de 1,5% a 2,8% no mesmo mês. Hipótese a testar, não causa provada.
 - Sem treino no mês anterior, 11,2% saem; com oito ou mais, 4,0% (2026). É associação, mas é o sinal que chega antes do cancelamento.
-- Por que agora: o Strava passou a analisar cada treino (2024) e anunciou a compra do Runna, de planos de corrida (2025).
+- Por que agora: setembro foi o mês mais baixo de 2026, mas um mês não é tendência (em 2025, foi de 4,97% em junho a 6,55% em agosto); e o Strava passou a analisar cada treino (2024) e anunciou a compra do Runna (2025).
 - A pergunta: reagir quando a pessoa cancela ou agir antes, pelo que ela está fazendo no app?
 
 *Fonte: Eventos de assinatura, pagamentos e uso mensal até 30/09/2026. Preço, CAC e Strava: enunciado (case v1).*
@@ -22,10 +22,11 @@ Vitaliza · Grupo 01 · Dados até 30/09/2026
 Notas de quem apresenta:
 
 - Churn do mês = saídas ÷ pagantes no início do mês.
+- Setembro de 2025 teve 5,86%: o último mês também está abaixo do mesmo mês do ano anterior.
 - LTV: contribuição média (líquido de taxas menos R$ 4,20 de custo de servir) ÷ churn médio de 2026, sem desconto no tempo.
 - O valor ligado às saídas soma a última cobrança líquida mensalizada; não é perda futura garantida.
 
-## 2 · Os Distantes têm o maior risco; os Recém-chegados juntam risco acima da média e o maior valor por pessoa
+## 2 · Os Distantes têm o maior risco; os Recém-chegados juntam risco previsto acima da média e o maior valor por pessoa
 
 ![02_segmento_risco](graficos/02_segmento_risco.svg)
 
@@ -36,7 +37,7 @@ Notas de quem apresenta:
 | Engajados ao ar livre | 4.793 (32,5%) | 26 dias ativos em 90 · 19% em vídeo · 361 dias de casa | 3,0% (140 de 4.601) | 8,3% | R$ 24 (33,3%) | valor alto, risco baixo |
 | Recém-chegados | 2.862 (19,4%) | 14 dias ativos em 90 · 27% em vídeo · 38 dias de casa | 4,4% (114 de 2.594) | 12,2% | R$ 26 (21,4%) | valor alto, risco alto |
 
-- Dos 2.071 em risco que ainda renovam, 1.260 são Recém-chegados. O risco dos Distantes vem de quem já desligou a renovação.
+- Dos 2.071 em risco que ainda renovam, 1.260 são Recém-chegados, que em setembro saíram 4,4% (carteira: 4,99%): o risco maior é o previsto para 60 dias. O risco dos Distantes vem de quem já desligou a renovação.
 - Não acordar: 722 anuais que renovam e não treinaram em setembro (644 Distantes). Ficam sem contato porque saem pouco: 0,6% em 60 dias no teste de 01/08, contra 4,7% dos demais.
 - Desde o Artefato 1: os segmentos passaram a ser descritos por como a pessoa treina, com um só nome, e quem recebe ação é definido pelo grupo de risco, como pediu a devolutiva (pessoas primeiro, churn como desdobramento).
 - Ressalva: tamanhos na carteira de 30/09 (14.753); os segmentos são tendências, não tipos fechados (silhueta 0,17).
@@ -52,34 +53,37 @@ Notas de quem apresenta:
 - Os segmentos se repetem ao reamostrar (concordância de 0,99).
 - Onde reproduzir: src/clusterizacao_s5.py, src/churn_valor_segmentos_s10.py e src/retorno_grupos_s5.py.
 
-## 3 · O valor em jogo é parecido nos dois caminhos; só a prevenção tem efeito testado em sorteio, ainda incerto
+## 3 · No papel, o teto de A é maior; só a prevenção alcança quem paga na loja e teve efeito testado em sorteio, ainda incerto
 
 ![03_saidas_canal](graficos/03_saidas_canal.svg)
 
 | Critério | A · Oferta ao cancelar no site | B · Prevenção por sinais de uso |
 |---|---|---|
-| Alcance | só quem cancela no site: no máximo 1.107 de 3.362 saídas (33%) | todos os canais, antes do cancelamento |
-| Impacto: 3 meses de contribuição de quem sairia | teto de R$ 19.335 por mês (277 saídas × R$ 70) | R$ 15.633 por mês (323 saídas esperadas em 60 dias × R$ 96,85, ÷ 2) |
+| Alcance | só quem cancela no site: no máximo 1.107 das 3.362 saídas de junho a setembro (33%) | todos os canais, antes do cancelamento; no teste de 01/08, achou 289 das 1.469 saídas em 60 dias (20%) |
+| Impacto: 3 meses de contribuição de quem sairia | teto de R$ 25.065 por mês (277 saídas × R$ 90,57, de quem saiu pelo site) | R$ 15.633 por mês (323 saídas esperadas em 60 dias × R$ 96,85, de quem está em risco, ÷ 2) |
 | Efeito | nenhum teste feito | desafio em quem está em risco: +2,1 p.p. de permanência em 30 dias (IC 95%: −1,7 a 6,0); na base toda, saída de 5,15% contra 5,45% no controle |
 | Prazo | não estimado | primeiro contato na semana 6 (marco proposto) |
 | Risco | não vê o cancelamento feito na loja | o contato pode incomodar ou adiantar a saída; 84% dos alertados ficariam mesmo sem ele |
 | Frente ao Strava | reage ao pedido de saída; não personaliza o treino | usa o histórico de treino para personalizar |
 
-- O melhor argumento de A é agir sobre quem já decidiu, sem incomodar os outros. Mas não vê a loja, onde está a maioria das saídas, e não há teste do efeito.
+- O melhor argumento de A é alcançar mais (33% das saídas, contra 20%), com teto maior e sem incomodar os outros. Mas isso supõe reter todos, A não vê a loja (67% das saídas) e não há teste do efeito. Quem já desligou a renovação (52% das saídas do teste) fica com a reação do slide 5.
 
-*Fonte: Expirações por canal nos eventos de assinatura; modelo testado em 01/08/2026; campanha sorteada de 10/08/2026.*
+*Fonte: Eventos de assinatura e pagamentos de junho a setembro de 2026; modelo testado em 01/08/2026; campanha sorteada de 10/08/2026.*
 
 Notas de quem apresenta:
 
 - O teto de A supõe que a oferta retém todas as saídas pelo site, inclusive as de falha de pagamento; é o máximo, não a estimativa.
+- Cada lado usa a contribuição do próprio público: A, a de quem saiu pelo site de junho a setembro (média mensal das quatro safras, pela última cobrança aprovada); B, a de quem está em risco no corte.
 - Em B, as saídas esperadas são os alertados vezes a precisão do teste; o ciclo de 60 dias foi dividido por 2.
 - Saídas contam quem assinava no início de cada mês, como o churn do slide 1; quem entrou e saiu no mesmo mês fica fora.
+- Os alcances vêm de janelas diferentes (A, junho a setembro; B, 60 dias a partir de 01/08): compare as proporções.
+- 289 são as saídas achadas no teste; 323, as esperadas entre os alertados do corte.
 
 ## 4 · Propomos começar pela prevenção (B), nos 2.071 em risco, e reagir a quem desliga a renovação
 
 - **15,5%**: de risco em 60 dias: o limiar do alerta
 - **41%**: das saídas de quem ainda renova são encontradas
-- **16%**: dos alertados saem em 60 dias
+- **16%**: dos alertados, entre quem ainda renova, saem em 60 dias
 - **0,79**: AUC entre quem renova (0,91 em toda a base)
 
 ![04_alerta_confirmado](graficos/04_alerta_confirmado.svg)
@@ -92,7 +96,7 @@ Notas de quem apresenta:
 | Distantes | 82 | de manhã; recomeço curto, sem citar a ausência | perderam o hábito | recomeço ao ar livre; quantos voltam a treinar em 30 dias |
 
 - Três razões: alcança quem paga na loja; o contato custa centavos, então alertar quem ficaria custa pouco; e o efeito é medido contra um grupo de controle antes de ampliar.
-- Limiar: percentil 80 da validação (decisão de 16/12). Subir reduz alertas sem saída e deixa mais saídas de fora.
+- Limiar: percentil 80 da validação, 15,5% (decisão de 16/12). No teste, com 12% o modelo acharia 89% das saídas de quem renova, e não 41%, mas alertaria 4.989 pessoas em vez de 1.854, com 13% de acerto contra 16%. O ganho do desafio só foi medido acima do limiar atual.
 - Quem desliga a renovação recebe uma reação (slide 5), onde está 91% do custo da rodada.
 - Marcos propostos: semana 4, consentimento e sorteio prontos; semana 6, início do contato; semana 10, primeira leitura para manter, ajustar ou parar. Se o consentimento atrasar, os outros marcos atrasam junto.
 
@@ -108,18 +112,18 @@ Notas de quem apresenta:
 
 ![05_saldo_cenarios](graficos/05_saldo_cenarios.svg)
 
-| Sinal e gatilho | Canal e oferta | Tratados / controle | Custo | Sem efeito | 30 dias | 52 dias |
-|---|---|---|---|---|---|---|
-| Em risco, na lista mensal do modelo | e-mail e push: desafio de 6 semanas | 1.564 / 207 | R$ 447 | −R$ 447 | +R$ 2.795 | +R$ 6.756 |
-| Desligou, anual a até 60 dias do fim | atendimento humano: 1 mês grátis se religar | 150 / 150 | R$ 3.288 | −R$ 3.288 | −R$ 3.288 | −R$ 3.288 |
-| Desligou, anual com mais de 60 dias | WhatsApp: plano de treino (proposta) | 1.395 / 155 | R$ 986 | −R$ 986 | +R$ 1.552 | +R$ 1.552 |
-| Total sem o cupom |  | 3.109 | R$ 4.721 | −R$ 4.721 | +R$ 1.060 | +R$ 5.020 |
-| Amostra do em risco (mensal) | 30% por 3 meses, com 10% de resgate | 300 (dentro do em risco) | R$ 1.086 | −R$ 1.086 | −R$ 25 | +R$ 1.172 |
-| Desligou, mensal (no dia) | e-mail: pausa de até 60 dias | metade / metade | menos de R$ 5 | não estimado |  |  |
-| Não acordar; demais | nenhum contato; push semanal | 722; 9.705 | R$ 0 | só acompanhar |  |  |
+| Sinal e gatilho | Canal e oferta | Tratados / controle | Ganho 30 / 52 dias (p.p.) | Valor por quem fica | Custo | Sem efeito | 30 dias | 52 dias |
+|---|---|---|---|---|---|---|---|---|
+| Em risco, na lista mensal do modelo | e-mail e push: desafio de 6 semanas | 1.564 / 207 | +2,14 / +4,76 | R$ 96,85 | R$ 447 | −R$ 447 | +R$ 2.795 | +R$ 6.756 |
+| Desligou, anual a até 60 dias do fim | atendimento humano: 1 mês grátis se religar | 150 / 150 | sem medida | R$ 210,57 − mês grátis | R$ 3.288 | −R$ 3.288 | −R$ 3.288 | −R$ 3.288 |
+| Desligou, anual com mais de 60 dias | WhatsApp: plano de treino (proposta) | 1.395 / 155 | +0,88 (IC −2,66 a 4,41) | R$ 207,92 | R$ 986 | −R$ 986 | +R$ 1.552 | +R$ 1.552 |
+| Total sem o cupom |  | 3.109 |  |  | R$ 4.721 | −R$ 4.721 | +R$ 1.060 | +R$ 5.020 |
+| Amostra do em risco (mensal) | 30% por 3 meses, com 10% de resgate | 300 (dentro do em risco) | +3,65 / +7,77 | R$ 96,85 | R$ 1.086 | −R$ 1.086 | −R$ 25 | +R$ 1.172 |
+| Desligou, mensal (no dia) | e-mail: pausa de até 60 dias | metade / metade | sem medida |  | menos de R$ 5 | não estimado |  |  |
+| Não acordar; demais | nenhum contato; push semanal | 722; 9.705 |  |  | R$ 0 | só acompanhar |  |  |
 
 - ROI (saldo ÷ custo): −100% sem efeito, +22% com o de 30 dias, +106% com o de 52. Quem fica vale 3 meses de contribuição; a religação do anual, 12.
-- O saldo de 30 dias depende do WhatsApp, cujo ganho foi visto em e-mail e push. Sem ele: −R$ 1.478.
+- O saldo de 30 dias depende do WhatsApp, cujo ganho (religação, medido em e-mail e push) não se distingue de zero. Sem ele: −R$ 1.478. O atendimento é 70% do custo, não tem ganho medido e só se paga com 11,8 p.p.: é custo de aprender.
 - Orçamento: R$ 8.286 com todos os meses grátis (21% de R$ 40.000); pior caso com cupom, R$ 19.068 (48%). IA: R$ 68 na rodada, premissa de R$ 0,02 por pessoa até a cotação do provedor.
 - KPIs: permanência em 30 e 60 dias contra o controle, ganho em p.p., religação, resgate, descadastro e payback. A semana 10 não amplia: ampliar só com as rodadas somadas, intervalo de 95% acima de zero e ganho acima do empate (proposta). Reavaliar todo mês.
 
@@ -130,7 +134,6 @@ Notas de quem apresenta:
 - Payback com o efeito de 52 dias: 1,8 mês.
 - Uma rodada sozinha quase não decide: se o ganho for real, o intervalo de 95% do desafio exclui zero em cerca de 16% das vezes em 30 dias e 42% em 52.
 - Em caixa, a contribuição do WhatsApp só entra na renovação anual; sem ela, o desafio cobre R$ 3.242 dos R$ 4.721 em 3 meses.
-- O atendimento só se paga com ganho de 11,8 p.p.: é custo de aprender.
 - Onde reproduzir: src/retorno_grupos_s5.py, com as fórmulas em saidas/s5/retorno_grupos/retorno_por_acao.csv.
 
 ## 6 · O maior risco é ampliar antes de o efeito estar medido; cada risco tem um sinal e um plano B
@@ -141,7 +144,7 @@ Notas de quem apresenta:
 |---|---|---|---|
 | Premissa mais frágil: o efeito de agosto não se repete | a rodada de R$ 4.721 sem retorno | tratados e controle com a mesma permanência em 30 dias | manter só o desafio e não ampliar |
 | Limites do dado: a loja não informa o motivo; efeitos recortados depois do sorteio | segmentos e causas são hipóteses | o ganho some no controle novo | tratar tudo como teste; não inferir motivo |
-| Não acordar: o contato antecipar a saída | 722 pessoas, R$ 12.570 de contribuição por mês | saída do grupo acima de 0,6% em 60 dias | manter sem contato |
+| Acordar quem ficaria: o convite antecipar a saída | 1.564 convidados; 722 ficam de fora (R$ 12.570 por mês) | convidados ficando menos que o controle (IC 95%), ou 10 ou mais saídas no Não acordar em 60 dias (propostos) | parar o convite e manter o Não acordar sem contato |
 | LGPD: base legal e consentimento por canal ainda pendentes | sem consentimento, as listas de contato encolhem | descadastro, reclamação, cadastro sem aceite | não ligar o envio antes das checagens (anexo) |
 | Degradação do modelo, ou apoio em quem já desligou | AUC de 0,91 no total e 0,79 entre quem renova | AUC de quem renova e não recebeu ação abaixo de 0,74 (limite proposto) | medir todo mês, com o controle ponderado, e retreinar |
 
@@ -153,6 +156,7 @@ Notas de quem apresenta:
 Notas de quem apresenta:
 
 - Os riscos escolhidos são os que mudariam a recomendação se ocorressem.
+- 10 saídas no Não acordar disparam por acaso em menos de 2% das vezes, com a taxa do teste (0,58%). No desafio, uma rodada só detecta dano de cerca de 4,3 p.p.
 - A AUC não se mede só no controle: ele sai de quem já recebeu alerta ou desligou. Entram na conta quem ficou abaixo do limiar e o controle do em risco, com peso pelo tamanho do grupo que representa.
 - Os ganhos de agosto são recortes feitos depois do sorteio: hipóteses a testar, não efeito comprovado.
 
@@ -190,9 +194,9 @@ Notas de quem apresenta:
 
 | Frente | Dono | Revisor |
 |---|---|---|
-| Qualidade, exploração e clusterização | Leonardo | Kiril |
+| Qualidade, exploração, clusterização e README | Leonardo | Kiril |
 | Personas, deck e plano de intervenção | Kiril | Leonardo |
-| Checagens de qualidade | Claudinne | John |
+| Checagens de qualidade, campanha de agosto, executivo e retorno por grupo | Claudinne | John |
 | Preparação, diagnóstico, valor, modelo e app | John | Claudinne |
 
-*Fonte: Mapa de frentes do repositório.*
+*Fonte: Frentes do AGENTS.md, completadas com os donos das issues.*
