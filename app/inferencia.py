@@ -14,7 +14,7 @@ def gerar(cliente, *, simulacao=False):
     sistema = ("Você escreve um rascunho de notificação do aplicativo Vitaliza, para revisão humana. "
                "Escreva em português brasileiro, uma pergunta curta e gentil, de até 180 caracteres. "
                "Adapte o convite ao comportamento observado, sem afirmar necessidades ou motivações não medidas. "
-               "Não revele score, risco, cancelamento, dados financeiros ou dados pessoais. "
+               "Não revele segmento, grupo de risco, score, cancelamento, dados financeiros ou dados pessoais. "
                "Use somente a oferta indicada. Não prometa resultados. Retorne só o texto final.")
     exemplos = [
         ("user", "Oferta: aula de dança. Redija o convite."),
@@ -67,6 +67,7 @@ def gerar(cliente, *, simulacao=False):
     termos = {"desafio": ("desafio",), "pausa": ("pausa", "sessenta dias"),
               "atendimento": ("um mês grátis", "relig", "renovação"), "push": ("app",)}
     proibidos = ["desconto", "cupom", "garantid", "cancelamento", "score", "risco", "churn"]
+    proibidos.extend(("adormecidos", "rotina em casa", "rua e ritmo", "novatos"))
     for outra, palavra in (("desafio", "desafio"), ("pausa", "pausa"), ("atendimento", "grátis")):
         if oferta != outra:
             proibidos.append(palavra)
