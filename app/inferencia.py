@@ -35,17 +35,27 @@ def gerar(cliente, *, simulacao=False):
     mensagens = [{"role": papel, "content": texto} for papel, texto in
                  [("system", sistema), *exemplos, ("user", entrada)]]
     endpoint_openai = "https://api.openai.com/v1/chat/completions"
+    endpoint_gemini = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
     endpoint = os.environ.get("VITALIZA_LLM_URL")
-    if endpoint is None:
-        endpoint = endpoint_openai if os.getenv("OPENAI_API_KEY") else f"http://127.0.0.1:{porta}/v1/chat/completions"
-    modelo_padrao = "gpt-4o-mini" if endpoint == endpoint_openai else "vitaliza-qwen"
-    corpo = dict(model=os.environ.get("VITALIZA_LLM_MODELO", modelo_padrao), messages=mensagens, temperature=0, seed=11, max_tokens=70)
+    if not endpoint:
+        if os.getenv("GEMINI_API_KEY"):
+            endpoint = endpoint_gemini
+        elif os.getenv("OPENAI_API_KEY"):
+            endpoint = endpoint_openai
+        else:
+            endpoint = f"http://127.0.0.1:{porta}/v1/chat/completions"
+    modelos = {endpoint_openai: "gpt-4o-mini", endpoint_gemini: "gemini-4-hydrogen"}
+    corpo = dict(model=os.getenv("VITALIZA_LLM_MODELO") or modelos.get(endpoint, "vitaliza-qwen"),
+                 messages=mensagens)
+    if endpoint != endpoint_gemini:
+        corpo.update(temperature=0, seed=11, max_tokens=70)
     headers = {"Content-Type": "application/json"}
     chave = os.environ.get("VITALIZA_LLM_API_KEY")
-    if endpoint == endpoint_openai:
-        chave = chave or os.environ.get("OPENAI_API_KEY")
+    variaveis = {endpoint_openai: "OPENAI_API_KEY", endpoint_gemini: "GEMINI_API_KEY"}
+    if endpoint in variaveis:
+        chave = chave or os.environ.get(variaveis[endpoint])
         if not chave:
-            raise ValueError("Configure a chave da OpenAI no ambiente local.")
+            raise ValueError(f"Configure {variaveis[endpoint]} no ambiente local.")
     if chave:
         headers["Authorization"] = f"Bearer {chave}"
     req = Request(endpoint,

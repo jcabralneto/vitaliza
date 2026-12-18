@@ -77,6 +77,17 @@ class TestContratos(unittest.TestCase):
                     inferencia.gerar(perfil)
                 self.assertIsNone(local.call_args.args[0].get_header("Authorization"))
 
+    def test_gemini_usa_somente_a_chave_do_google(self):
+        perfil = dict(persona="Distantes", grupo="Renovação ligada, em risco", score=0.25,
+                      atividades=3, tempo_assinatura_dias=100)
+        with patch.dict("os.environ", {"OPENAI_API_KEY": "openai", "GEMINI_API_KEY": "google"}, clear=True):
+            with patch("inferencia.urlopen", return_value=Response()) as abrir:
+                inferencia.gerar(perfil)
+        req = abrir.call_args.args[0]
+        self.assertEqual(req.full_url, "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions")
+        self.assertEqual(req.get_header("Authorization"), "Bearer google")
+        self.assertNotIn("openai", req.data.decode())
+
     def test_rejeita_texto_que_expoe_score(self):
         class Bad(Response):
             def read(self):return json.dumps({'choices':[{'message':{'content':'Seu score é 22, quer um desafio?'}}],'model':'teste'}).encode()
