@@ -5,6 +5,7 @@ Saída: saidas/deck/ROI_Vitaliza.xlsx. As entradas saem das funções de retorno
 as casas; os resultados são fórmulas, para que trocar uma premissa mude a conta. Só agregados.
 """
 import re
+import warnings
 import zipfile
 from datetime import datetime
 from pathlib import Path
@@ -42,6 +43,11 @@ FUNDO_ENTRADA = PatternFill("solid", fgColor="FFF2CC")
 FUNDO_CABECALHO = PatternFill("solid", fgColor="DDEBF7")
 
 
+def estavel(numero):
+    """Corta o ruído de ponto flutuante, que muda de um sistema para outro."""
+    return round(float(numero), 10)
+
+
 def br(numero):
     return f"{numero:.2f}".replace(".", ",").replace("-", "−")
 
@@ -67,18 +73,19 @@ def entradas():
     assert valor.notna().all()
     previsto = pd.Series(pontuar(f), index=f.index)
     ganhos, sem_contato = risco.ganhos_agosto(eventos, periodos, uso, pontuar, limiar)
-    grupos = [dict(nome=g, pessoas=int((f.grupo == g).sum()), contrib=float(valor[f.grupo == g].mean()),
-                   risco=float(previsto[f.grupo == g].mean())) for g in risco.GRUPOS]
+    grupos = [dict(nome=g, pessoas=int((f.grupo == g).sum()), contrib=estavel(valor[f.grupo == g].mean()),
+                   risco=estavel(previsto[f.grupo == g].mean())) for g in risco.GRUPOS]
     anual_breve = (f.grupo == risco.GRUPOS[0]) & (f.plano == "anual")
     carteira = pd.read_csv(CHURN_VALOR / "valor_renovacao_por_segmento.csv", encoding="utf-8").contribuicao_equivalente_mes.sum()
     pagantes = pd.read_csv(JOHN / "base_corte_resumo.csv", encoding="utf-8").assinantes.sum()
     churn = pd.read_csv(JOHN / "churn_por_ano.csv", encoding="utf-8").set_index("ano").media_mensal_simples_pct.loc[2026]
     assert int(pagantes) == risco.PAGANTES
     return dict(
-        grupos=grupos, ganhos=ganhos, efeito=risco.efeitos(ganhos), sem_contato=sem_contato,
-        saidas_controle=controle_agosto(eventos, periodos, uso, pontuar, limiar),
-        anuais_breve=int(anual_breve.sum()), contrib_anual_breve=float(valor[anual_breve].mean()),
-        contrib_carteira=float(carteira / pagantes), churn_2026=float(churn / 100),
+        grupos=grupos, ganhos=ganhos, sem_contato=sem_contato,
+        efeito={a: {c: estavel(v) for c, v in e.items()} for a, e in risco.efeitos(ganhos).items()},
+        saidas_controle={d: estavel(v) for d, v in controle_agosto(eventos, periodos, uso, pontuar, limiar).items()},
+        anuais_breve=int(anual_breve.sum()), contrib_anual_breve=estavel(valor[anual_breve].mean()),
+        contrib_carteira=estavel(carteira / pagantes), churn_2026=estavel(churn / 100),
     )
 
 
@@ -420,17 +427,21 @@ def ltv(aba, r, grupos):
     larguras(aba, [44, 14, 18, 18, 22, 22, 22])
 
 
-def fixar_datas(caminho):
-    """openpyxl grava a hora atual no arquivo; fixá-la deixa a saída igual a cada geração."""
+def padronizar(caminho):
+    """Deixa o arquivo igual a cada geração, em qualquer sistema.
+
+    Fixa as datas que o openpyxl grava e o sistema de origem do zip, e guarda as partes sem compressão,
+    porque a zlib do Windows comprime os mesmos bytes de outro jeito.
+    """
     with zipfile.ZipFile(caminho) as z:
         partes = [(i.filename, z.read(i.filename)) for i in z.infolist()]
     marca = DATA_FIXA.strftime("%Y-%m-%dT%H:%M:%SZ").encode()
-    with zipfile.ZipFile(caminho, "w", zipfile.ZIP_DEFLATED) as z:
+    with zipfile.ZipFile(caminho, "w", zipfile.ZIP_STORED) as z:
         for nome, dados in partes:
             if nome == "docProps/core.xml":
                 dados = re.sub(rb"(<dcterms:(created|modified)[^>]*>)[^<]*", rb"\g<1>" + marca, dados)
             info = zipfile.ZipInfo(nome, DATA_FIXA.timetuple()[:6])
-            info.compress_type = zipfile.ZIP_DEFLATED
+            info.create_system, info.external_attr = 3, 0o600 << 16
             z.writestr(info, dados)
 
 
@@ -451,8 +462,12 @@ def montar(d, destino=SAIDA):
     wb.properties.creator = "Vitaliza, Grupo 01"
     wb.properties.created = DATA_FIXA
     destino.parent.mkdir(parents=True, exist_ok=True)
-    wb.save(destino)
-    fixar_datas(destino)
+    with warnings.catch_warnings():
+        # O openpyxl reserva o nome de um arquivo temporário sem declarar encoding; o XML sai em UTF-8.
+        # Sem isto, o modo estrito (-W error::EncodingWarning) interrompe a gravação pela metade.
+        warnings.simplefilter("ignore", EncodingWarning)
+        wb.save(destino)
+    padronizar(destino)
 
 
 def main():
