@@ -6,10 +6,13 @@ A S10 usa o [enunciado V1](../enunciado.md) e o retrato de 14.753 pagantes ativo
 
 - [Executivo de duas páginas](../../saidas/s10/Executivo_Vitaliza.pdf): achados sobre os assinantes e implicações condicionais.
 - [Deck de seis slides](../../saidas/s10/Board_Vitaliza.pdf) e [HTML com notas](../../saidas/s10/Board_Vitaliza.html).
-- [Método e comparação de ofertas](../../saidas/s10/anexos/Metodo_e_evidencias.pdf), [planilha de ROI do desafio](../../saidas/s10/anexos/ROI_Vitaliza.xlsx) e [agregados](../../saidas/s10/anexos/resultados_agregados.json).
+- [Método e comparação de ofertas](../../saidas/s10/anexos/Metodo_e_evidencias.pdf) e [agregados](../../saidas/s10/anexos/resultados_agregados.json).
+- Cenários de ROI da rodada no slide 5 do [deck de decisão](../../saidas/deck/Deck_Vitaliza.pdf).
 - [Histogramas](../../saidas/s10/anexos/exploracao/Exploracao_visual.html), [cotovelo](../../saidas/s10/anexos/exploracao/cotovelo.svg), [silhueta](../../saidas/s10/anexos/exploracao/silhueta.svg) e [centros](../../saidas/s10/anexos/exploracao/centros.svg).
 - [Evidências de validação](validacao_tecnica_s10.md) e [decisões pendentes](revisao_conjunta_s10.md).
 - [Referências das sugestões de Kiril](conferencia_sugestoes_kiril_s10.md), [Anexo A](anexo_a_decisoes_s10.md) e [Anexo B](anexo_b_ia_s10.md).
+
+**Planilha de ROI da versão anterior.** O arquivo `saidas/s10/anexos/ROI_Vitaliza.xlsx` preserva a simulação histórica do piloto com Recém-chegados.
 
 ## Reproduzir e conferir
 

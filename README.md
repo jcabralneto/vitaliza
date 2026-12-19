@@ -10,7 +10,7 @@ O case pede um sistema que responda **quem vai sair, em quem vale a pena agir, c
 
 ## Semana 10 — proposta para revisão
 
-A S10 usa o enunciado V1. Consulte o [executivo de duas páginas](saidas/s10/Executivo_Vitaliza.pdf), o [deck](saidas/s10/Board_Vitaliza.pdf), o [método](saidas/s10/anexos/Metodo_e_evidencias.pdf) e a [planilha de ROI](saidas/s10/anexos/ROI_Vitaliza.xlsx). O [guia da entrega](docs/entregas/entrega_s10.md) reúne as evidências e instruções. As decisões pendentes de público, oferta e limiar estão na [revisão conjunta](docs/entregas/revisao_conjunta_s10.md).
+A S10 usa o enunciado V1. Consulte o [executivo de duas páginas](saidas/s10/Executivo_Vitaliza.pdf), o [deck](saidas/s10/Board_Vitaliza.pdf), o [método](saidas/s10/anexos/Metodo_e_evidencias.pdf) e os cenários de ROI no slide 5 do [deck de decisão](saidas/deck/Deck_Vitaliza.pdf). O [guia da entrega](docs/entregas/entrega_s10.md) reúne as evidências e instruções. As decisões pendentes de público, oferta e limiar estão na [revisão conjunta](docs/entregas/revisao_conjunta_s10.md).
 
 Prepare o ambiente conforme a seção [Ambiente](#ambiente). Com os originais autorizados em `dados/brutos/`, rode `python src/reproduzir_entrega_s10.py` na raiz. O clone precisa conter o histórico consultado pela S5. A reprodução integrada atual usa os arquivos tabulares e dispensa a extração dos heatmaps.
 
