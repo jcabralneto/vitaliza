@@ -1,0 +1,57 @@
+<svg width="880" height="130" preserveAspectRatio="xMinYMin meet" viewBox="0 0 880 130" xmlns="http://www.w3.org/2000/svg" version="1.0" fill-rule="evenodd" xmlns:xlink="http://www.w3.org/1999/xlink">
+	<title>...</title>
+	<desc>...</desc>
+	<clipPath id="clip">
+		<rect x="0" y="0" width="880" height="130"/>
+	</clipPath>
+	<g id="group" transform="scale(1,-1) translate(0,-130)" style="clip-path: url(#clip)">
+		<g transform="">
+			<text x="0" y="118" style="font-family: DejaVu Sans, Verdana, sans-serif; font-weight: bold; font-size: 10px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,236) scale(1,-1)">Saíram em 60 dias (%): alertados pelo modelo × quem renova sem alerta</text>
+			<rect x="0" y="102" width="8" height="8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(18%,41%,27%); fill-rule: evenodd;"/>
+			<text x="11" y="103" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,206) scale(1,-1)">alertados</text>
+			<rect x="61.515625" y="102" width="8.0" height="8" style="stroke: none; stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,65%,62%); fill-rule: evenodd;"/>
+			<text x="72.515625" y="103" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 8px;fill: rgb(11%,16%,13%); stroke:none;" transform="translate(0,206) scale(1,-1)">sem alerta</text>
+			<g transform="">
+				<g transform="">
+					<rect x="72.0" y="18.0" width="168.0" height="58.33333333333334" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(18%,41%,27%); fill-rule: evenodd;"/>
+					<rect x="492.0" y="18.0" width="168.0" height="44.35087423588637" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(18%,41%,27%); fill-rule: evenodd;"/>
+					<rect x="240.0" y="18.0" width="168.0" height="17.675984651751236" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,65%,62%); fill-rule: evenodd;"/>
+					<rect x="660.0" y="18.0" width="168.0" height="12.213181941477636" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1; fill: rgb(60%,65%,62%); fill-rule: evenodd;"/>
+					<g transform="">
+						<g transform=" matrix(1,0,0,1,156,84.333333)">
+							<text x="-10.019531250000002" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">20,5</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,576,70.350874)">
+							<text x="-10.019531250000002" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">15,6</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,324,43.675985)">
+							<text x="-7.156494140625001" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">6,2</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,744,38.213182)">
+							<text x="-7.156494140625001" y="-3.6000000000000005" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-7) scale(1,-1)">4,3</text>
+						</g>
+					</g>
+				</g>
+				<g transform="">
+					<g transform="">
+						<path d="M 30,18 L 870,18 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+					</g>
+					<g transform="">
+						<path d="M 30,18 L 30,13 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 450,18 L 450,13 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+						<path d="M 870,18 L 870,13 Z" style="stroke: rgb(0%,0%,0%); stroke-linecap: butt; stroke-width: 1;"/>
+					</g>
+					<g transform="">
+						<g transform=" matrix(1,0,0,1,240,13)">
+							<text x="-50.93920898437501" y="-9.0" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-18) scale(1,-1)">a partir de 01/06/2026</text>
+						</g>
+						<g transform=" matrix(1,0,0,1,660,13)">
+							<text x="-50.93920898437501" y="-9.0" style="font-family: DejaVu Sans, Verdana, sans-serif; font-size: 9px;fill: rgb(0%,0%,0%); stroke:none;" transform="translate(0,-18) scale(1,-1)">a partir de 01/08/2026</text>
+						</g>
+					</g>
+				</g>
+				<g transform=""/>
+			</g>
+		</g>
+	</g>
+</svg>
